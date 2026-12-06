@@ -30,10 +30,15 @@ KetilJTSynthAudioProcessorEditor::KetilJTSynthAudioProcessorEditor (KetilJTSynth
         if (tasksPanel.isVisible())
         {
             tasksPanel.toFront (true);
-            tasksButton.setButtonText ("Lukk oppgaver");
+            tasksButton.setButtonText (UTF8STR ("Lukk oppgaver"));
         }
         else
-            tasksButton.setButtonText ("Oppgaver");
+            tasksButton.setButtonText (UTF8STR ("Oppgaver"));
+    };
+    tasksPanel.onClose = [this]
+    {
+        tasksPanel.setVisible (false);
+        tasksButton.setButtonText (UTF8STR ("Oppgaver"));
     };
     addAndMakeVisible (tasksButton);
 
@@ -97,7 +102,43 @@ void KetilJTSynthAudioProcessorEditor::paint (juce::Graphics& g)
     g.setColour (palette::plakatBg.darker (0.35f));
     g.drawRoundedRectangle (plakat, 10.f, 2.5f);
 
+    // logo: hvit sirkel-badge med to bølgeformer (sag + sinus), som et lite synth-merke
+    auto badge = juce::Rectangle<float> (plakat.getX() + 7.f, plakat.getY() + 7.f,
+                                         plakat.getHeight() - 14.f, plakat.getHeight() - 14.f);
+    g.setColour (juce::Colours::white);
+    g.fillEllipse (badge);
+    g.setColour (palette::plakatBg.darker (0.35f));
+    g.drawEllipse (badge, 2.f);
+    {
+        auto inner = badge.reduced (badge.getHeight() * 0.24f);
+        const float midY = inner.getCentreY();
+        const float amp  = inner.getHeight() * 0.5f;
+
+        juce::Path sine;
+        const int n = 40;
+        for (int i = 0; i <= n; ++i)
+        {
+            const float t = (float) i / (float) n;
+            const float x = inner.getX() + t * inner.getWidth();
+            const float y = midY - std::sin (t * juce::MathConstants<float>::twoPi) * amp * 0.55f;
+            if (i == 0) sine.startNewSubPath (x, y); else sine.lineTo (x, y);
+        }
+        g.setColour (juce::Colour (0xff161c26));
+        g.strokePath (sine, juce::PathStrokeType (1.8f, juce::PathStrokeType::JointStyle::curved,
+                                                  juce::PathStrokeType::EndCapStyle::rounded));
+
+        juce::Path saw;
+        const float x0 = inner.getX(), x1 = inner.getRight();
+        saw.startNewSubPath (x0, midY + amp * 0.75f);
+        saw.lineTo (x1, midY - amp * 0.75f);   // stigende flanke
+        saw.lineTo (x1, midY + amp * 0.75f);   // vertikalt fall (sagtann)
+        g.setColour (palette::plakatBg);
+        g.strokePath (saw, juce::PathStrokeType (2.6f, juce::PathStrokeType::JointStyle::curved,
+                                                 juce::PathStrokeType::EndCapStyle::rounded));
+    }
+
     auto textArea = plakat.reduced (16.f, 0.f);
+    textArea.removeFromLeft (badge.getWidth() + 12.f);
     g.setColour (palette::plakatText);
     g.setFont (juce::Font (juce::FontOptions (20.f)).withStyle (juce::Font::bold));
     g.drawFittedText (synthDisplayName(), textArea.removeFromTop (28).toNearestInt(),

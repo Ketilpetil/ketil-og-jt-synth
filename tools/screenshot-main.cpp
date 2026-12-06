@@ -23,7 +23,7 @@ public:
         processor->prepareToPlay (44100.0, 512);
 
         std::unique_ptr<juce::AudioProcessorEditor> editor (processor->createEditor());
-        editor->setSize (1160, 510);
+        editor->setSize (1160, 540);
         {
             int hintCount = 0;
             std::function<void (juce::Component*)> walk = [&] (juce::Component* c)
@@ -43,6 +43,26 @@ public:
             juce::Logger::writeToLog ("Skrev " + out.getFullPathName());
         else
             juce::Logger::writeToLog ("Kunne ikke skrive PNG");
+
+        // skjermdump med oppgave-panelet åpent
+        std::function<TasksPanel* (juce::Component*)> findTasks = [&] (juce::Component* c) -> TasksPanel*
+        {
+            if (auto* tp = dynamic_cast<TasksPanel*> (c)) return tp;
+            for (int i = 0; i < c->getNumChildComponents(); ++i)
+                if (auto* r = findTasks (c->getChildComponent (i))) return r;
+            return nullptr;
+        };
+        if (auto* tp = findTasks (editor.get()))
+        {
+            tp->setVisible (true);
+            juce::Image img2 = editor->createComponentSnapshot (editor->getLocalBounds());
+            juce::File out2 (juce::File::getCurrentWorkingDirectory().getChildFile ("synth-tasks.png"));
+            juce::FileOutputStream fos2 (out2);
+            juce::PNGImageFormat png2;
+            if (png2.writeImageToStream (img2, fos2))
+                juce::Logger::writeToLog ("Skrev " + out2.getFullPathName());
+            tp->setVisible (false);
+        }
 
 
         // DSP-selvtkjøring: send note-on, render 1 sekund, sjekk at det faktisk låter

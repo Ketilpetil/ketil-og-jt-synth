@@ -150,8 +150,10 @@ public:
     void paint (juce::Graphics& g) override;
     void resized() override;
     juce::TextButton closeButton { "Lukk oppgaver" };
+    std::function<void()> onClose;   // kalles når brukeren lukker panelet
 
 private:
+    juce::Rectangle<float> panelRect() const;
     juce::Viewport viewport;
     juce::Component content;
 };

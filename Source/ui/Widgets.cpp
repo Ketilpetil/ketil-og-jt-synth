@@ -102,13 +102,16 @@ void SynthLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int wi
     }
 
     // peker (hvit linje, som på JUNO-60). JUCE måler buens vinkler med klokken fra 12-klokken,
-    // så punkt på vinkel a = (cx + r*sin a, cy - r*cos a) = (cos(a - pi/2), sin(a - pi/2))
-    const float px = centre.x + std::cos (angle - juce::MathConstants<float>::halfPi) * (radius - 9.f);
-    const float py = centre.y + std::sin (angle - juce::MathConstants<float>::halfPi) * (radius - 9.f);
-    const float bx = centre.x + std::cos (angle - juce::MathConstants<float>::halfPi) * (radius - 16.f);
-    const float by = centre.y + std::sin (angle - juce::MathConstants<float>::halfPi) * (radius - 16.f);
+    // så punkt på vinkel a = (cx + r*sin a, cy - r*cos a) = (cos(a - pi/2), sin(a - pi/2)).
+    // Radiusene klemmes slik at streken aldri krysser sentrum — på små knapper ble
+    // indre radius negativ og streken havnet da på motsatt side av buen.
+    const float ux = std::cos (angle - juce::MathConstants<float>::halfPi);
+    const float uy = std::sin (angle - juce::MathConstants<float>::halfPi);
+    const float rTip  = radius - 4.f;
+    const float rBase = juce::jmax (2.f, radius - 14.f);
     g.setColour (juce::Colours::white);
-    g.drawLine (juce::Line<float> (bx, by, px, py), 2.5f);
+    g.drawLine (juce::Line<float> (centre.x + ux * rBase, centre.y + uy * rBase,
+                                   centre.x + ux * rTip,  centre.y + uy * rTip), 2.5f);
 }
 
 void SynthLookAndFeel::drawToggleButton (juce::Graphics& g, juce::ToggleButton& b,
@@ -316,6 +319,8 @@ PedText::PedText (const juce::String& text)
 TasksPanel::TasksPanel()
 {
     closeButton.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff3d6ea5));
+    closeButton.setColour (juce::TextButton::textColourOffId, juce::Colours::white);
+    closeButton.onClick = [this] { if (onClose) onClose(); };
     setHint (closeButton, UTF8STR ("Lukk oppgavepanelet og gå tilbake til synthen."));
     addAndMakeVisible (closeButton);
 
@@ -352,7 +357,7 @@ TasksPanel::TasksPanel()
         auto* body = new juce::Label();
         body->setText (t.text, juce::dontSendNotification);
         body->setFont (juce::Font (juce::FontOptions (12.f)));
-        body->setColour (juce::Label::textColourId, palette::textDark);
+        body->setColour (juce::Label::textColourId, juce::Colour (0xff2a3240)); // mørk tekst på lyst panel
         body->setJustificationType (juce::Justification::topLeft);
         body->setBounds (12, y, 420, 78);
         content.addAndMakeVisible (body);
@@ -364,12 +369,19 @@ TasksPanel::TasksPanel()
     addAndMakeVisible (viewport);
 }
 
+juce::Rectangle<float> TasksPanel::panelRect() const
+{
+    return getLocalBounds().toFloat()
+        .withSizeKeepingCentre (470.f, juce::jmin (560.f, (float) getHeight() - 12.f))
+        .reduced (2.f);
+}
+
 void TasksPanel::paint (juce::Graphics& g)
 {
     // mørkt bakteppe
     g.fillAll (juce::Colour (0x99000000));
     // selve panelet
-    auto r = getLocalBounds().toFloat().withSizeKeepingCentre (470.f, 560.f).reduced (2.f);
+    auto r = panelRect();
     g.setColour (juce::Colour (0xfffdf9f2));
     g.fillRoundedRectangle (r, 10.f);
     g.setColour (palette::plakatBg);
@@ -385,10 +397,9 @@ void TasksPanel::paint (juce::Graphics& g)
 
 void TasksPanel::resized()
 {
-    closeButton.setBounds (getLocalBounds().withSizeKeepingCentre (470, 560)
-                           .removeFromBottom (40).removeFromRight (140).translated (0, 8));
-    auto r = getLocalBounds().withSizeKeepingCentre (470, 560).reduced (2.f);
-    r.removeFromTop (48.f);
-    r.removeFromBottom (52.f);
-    viewport.setBounds (r.reduced (6, 0));
+    auto panel = panelRect().toNearestInt();
+    closeButton.setBounds (panel.removeFromBottom (40).removeFromRight (140).translated (0, -2));
+    panel.removeFromTop (48.f);
+    panel.removeFromBottom (52.f);
+    viewport.setBounds (panel.reduced (6, 0));
 }
