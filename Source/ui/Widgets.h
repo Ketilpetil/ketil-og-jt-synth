@@ -24,8 +24,24 @@ namespace palette
     inline const juce::Colour buttonOn    { 0xfff4f7fb };
 }
 
-// Setter forklaringstekst som vises i linjen nederst i GUI-en når man peker på kontrollen
-inline void setHint (juce::Component& c, const juce::String& text) { c.getProperties().set ("hint", text); }
+// Forklaringslinje: hver kontroll får en egen muslytter (mouseEnter/Exit leveres alltid
+// direkte til komponenten under pekeren — også når plugin-en ligger inne i en DAW).
+class HintManager
+{
+public:
+    static HintManager& instance() { static HintManager m; return m; }
+    std::function<void (const juce::String&)> showHint;   // tom streng = vis default
+    void registerComponent (juce::Component& c, const juce::String& text);
+    void clear();
+private:
+    std::map<juce::Component*, std::unique_ptr<juce::MouseListener>> listeners;
+};
+
+inline void setHint (juce::Component& c, const juce::String& text)
+{
+    c.getProperties().set ("hint", text);
+    HintManager::instance().registerComponent (c, text);
+}
 inline juce::String getHint (const juce::Component& c) { return c.getProperties().getWithDefault ("hint", juce::var()).toString(); }
 
 // Tegner et bølgeform-ikon (0 sinus, 1 triangel, 2 sag, 3 firkant)

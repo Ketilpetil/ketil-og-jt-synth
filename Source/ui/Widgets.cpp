@@ -2,6 +2,33 @@
 #include "../AppInfo.h"
 
 // ---------------------------------------------------------------------------
+class HintMouseListener : public juce::MouseListener
+{
+public:
+    explicit HintMouseListener (juce::String t) : text (std::move (t)) {}
+    void mouseEnter (const juce::MouseEvent&) override { if (HintManager::instance().showHint) HintManager::instance().showHint (text); }
+    void mouseExit  (const juce::MouseEvent&) override { if (HintManager::instance().showHint) HintManager::instance().showHint ({}); }
+private:
+    juce::String text;
+};
+
+void HintManager::registerComponent (juce::Component& c, const juce::String& text)
+{
+    auto it = listeners.find (&c);
+    if (it != listeners.end())
+        c.removeMouseListener (it->second.get());
+    auto l = std::make_unique<HintMouseListener> (text);
+    c.addMouseListener (l.get(), false);
+    listeners[&c] = std::move (l);
+}
+
+void HintManager::clear()
+{
+    for (auto& [c, l] : listeners)
+        c->removeMouseListener (l.get());
+    listeners.clear();
+}
+
 void drawWaveformIcon (juce::Graphics& g, juce::Rectangle<float> area, int wave, juce::Colour colour)
 {
     auto r = area.reduced (3.f);

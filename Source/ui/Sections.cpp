@@ -114,7 +114,7 @@ void FilterSection::resized()
     SectionPanel::resized();
     auto r = getLocalBounds().reduced (7);
     r.removeFromTop (24);
-    ped.setBounds (r.removeFromBottom (96));
+    ped.setBounds (r.removeFromBottom (84));
 
     const int gap = 5;
     const int H = 68 + 48 + 13 + 70 * 2 + 6 + 4 * gap;

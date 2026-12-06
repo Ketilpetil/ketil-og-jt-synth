@@ -47,13 +47,16 @@ KetilJTSynthAudioProcessorEditor::KetilJTSynthAudioProcessorEditor (KetilJTSynth
     tasksPanel.setVisible (false);
     addChildComponent (tasksPanel);
 
-    // forklaringslinje nederst
-    hintBar.setFont (juce::Font (juce::FontOptions (11.5f)));
-    hintBar.setColour (juce::Label::textColourId, juce::Colour (0xffe8e2d8));
+    // forklaringslinje øverst, rett under plakaten
+    hintBar.setFont (juce::Font (juce::FontOptions (13.5f)).withStyle (juce::Font::bold));
+    hintBar.setColour (juce::Label::textColourId, juce::Colour (0xffffe9c9));
     hintBar.setJustificationType (juce::Justification::centredLeft);
     hintBar.setText (defaultHint, juce::dontSendNotification);
     addAndMakeVisible (hintBar);
-    addMouseListener (this, false);
+    HintManager::instance().showHint = [this] (const juce::String& t)
+    {
+        hintBar.setText (t.isEmpty() ? defaultHint : t, juce::dontSendNotification);
+    };
 
     setHint (presetBox, UTF8STR ("Preset: ferdige innstillinger med navn som beskriver lyden."));
     setHint (tasksButton, UTF8STR ("Oppgaver: små øvelser med lydmål å prøve ut."));
@@ -61,54 +64,29 @@ KetilJTSynthAudioProcessorEditor::KetilJTSynthAudioProcessorEditor (KetilJTSynth
     // Merk: standalone-versjonen aktiverer automatisk alle MIDI-innganger
     // (se StandalonePluginHolder), så en ekstern MIDI-kontroller virker med én gang.
 
-    setSize (1160, 510);
+    setSize (1160, 540);
     setResizable (true, true);
-    getConstrainer()->setMinimumSize (940, 440);
+    getConstrainer()->setMinimumSize (940, 470);
 }
 
 KetilJTSynthAudioProcessorEditor::~KetilJTSynthAudioProcessorEditor()
 {
-    removeMouseListener (this);
+    HintManager::instance().clear();
+    HintManager::instance().showHint = nullptr;
     setLookAndFeel (nullptr);
     juce::LookAndFeel::setDefaultLookAndFeel (oldLaf);
-}
-
-void KetilJTSynthAudioProcessorEditor::mouseMove (const juce::MouseEvent& e)
-{
-    // finn dypeste komponent under pekeren (i skjermkoordinater) og gå oppover til første med hint
-    if (auto* c = juce::Desktop::getInstance().findComponentAt (e.getScreenPosition()))
-    {
-        if (c == this || isParentOf (c))
-        {
-            for (auto* p = c; p != nullptr && p != this; p = p->getParentComponent())
-            {
-                const auto hint = getHint (*p);
-                if (hint.isNotEmpty())
-                {
-                    hintBar.setText (hint, juce::dontSendNotification);
-                    return;
-                }
-            }
-        }
-    }
-    hintBar.setText (defaultHint, juce::dontSendNotification);
-}
-
-void KetilJTSynthAudioProcessorEditor::mouseExit (const juce::MouseEvent&)
-{
-    hintBar.setText (defaultHint, juce::dontSendNotification);
 }
 
 void KetilJTSynthAudioProcessorEditor::paint (juce::Graphics& g)
 {
     g.fillAll (palette::panelBg);
 
-    // forklaringslinje nederst
-    auto strip = getLocalBounds().toFloat().removeFromBottom (22.f);
+    // forklaringslinje rett under plakaten
+    auto strip = juce::Rectangle<float> (0.f, 58.f, (float) getWidth(), 30.f);
     g.setColour (juce::Colour (0xff141a24));
     g.fillRect (strip);
     g.setColour (juce::Colour (0xffff7a3d));
-    g.fillRect (juce::Rectangle<float> (strip.getX(), strip.getY(), 3.f, strip.getHeight()));
+    g.fillRect (juce::Rectangle<float> (strip.getX(), strip.getY(), 4.f, strip.getHeight()));
 
     // plakaten øverst
     auto plakat = getLocalBounds().toFloat().removeFromTop (58.f).reduced (10.f, 6.f);
@@ -134,11 +112,11 @@ void KetilJTSynthAudioProcessorEditor::resized()
 {
     auto r = getLocalBounds();
 
-    // forklaringslinje nederst
-    hintBar.setBounds (r.removeFromBottom (22).reduced (10, 2));
-
     // kontrollene ligger inne på plakaten, høyre side
     auto top = r.removeFromTop (58);
+
+    // forklaringslinje rett under plakaten
+    hintBar.setBounds (r.removeFromTop (30).reduced (12, 2));
     auto right = top.reduced (10, 6).withWidth (400).withX (top.getWidth() - 410);
     tasksButton.setBounds (right.removeFromRight (118).reduced (1));
     right.removeFromRight (6);

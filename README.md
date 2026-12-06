@@ -57,8 +57,8 @@ pakk den ut og kjør standalone-programmet direkte — ingen installasjon nødve
   ADSR-grafen pulserer (tremolo). LFO har egen **av/på-bryter**.
   I VCO-seksjonen styrer du displayet med egne knotter: **Bredde** (antall bølger
   som vises) og **Fart** (hvor fort bølgeformen ruller).
-- **Pek på hva som helst** (knapper, knotter, displayer) — helt nederst i vinduet står
-  en kort forklaring på hva akkurat den kontrollen gjør.
+- **Pek på hva som helst** (knapper, knotter, displayer) — rett under plakaten øverst står
+  det en stor, tydelig forklaring på hva akkurat den kontrollen gjør.
 - Klikk **Oppgaver** for sju små øvelser med lydmål (pad, tykk bass, fiolin …).
 - Velg et **preset** øverst til høyre, for eksempel «Første tone» eller «Tykk bass».
 

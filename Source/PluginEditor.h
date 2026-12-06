@@ -13,8 +13,6 @@ public:
 
     void paint (juce::Graphics& g) override;
     void resized() override;
-    void mouseMove (const juce::MouseEvent& e) override;
-    void mouseExit (const juce::MouseEvent& e) override;
 
 private:
     KetilJTSynthAudioProcessor& processor;
@@ -34,7 +32,7 @@ private:
 
     TasksPanel tasksPanel;
     juce::Label hintBar;
-    const juce::String defaultHint { UTF8STR ("Pek på en knapp, kontroll eller skjerm — så forklarer jeg hva den gjør, her nede.") };
+    const juce::String defaultHint { UTF8STR ("Pek på en knapp, kontroll eller skjerm — så forklarer jeg hva den gjør, her oppe.") };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (KetilJTSynthAudioProcessorEditor)
 };
