@@ -11,7 +11,7 @@
            Manufacturer="Ketil og JT"
            UpgradeCode="7b3e9a2c-5f1d-4c8e-9a6b-2d1f0e8c5a44"
            Codepage="1252">
-    <Package InstallerVersion="200" Compressed="yes" InstallScope="perMachine" Languages="1044" />
+    <Package InstallerVersion="200" Compressed="yes" InstallScope="perMachine" Languages="1044" Platform="x64" />
     <MajorUpgrade DowngradeErrorMessage="En nyere versjon er allerede installert." />
     <MediaTemplate EmbedCab="yes" />
 
