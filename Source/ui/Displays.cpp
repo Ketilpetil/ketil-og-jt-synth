@@ -71,8 +71,8 @@ void WaveDisplay::paint (juce::Graphics& g)
     const double dt = dtSince (lastMs);
     const float lv = lfo.update (dt, lfoRate, lfoWave, lfoOn);
     const float cycles   = paramF (apvts, param::dispWidth, 2.f);   // bredde (antall bølger)
-    const float speedMul = paramF (apvts, param::dispSpeed, 0.5f);  // fart
-    scroll += dt * 0.5 * speedMul;
+    const float speedMul = paramF (apvts, param::dispSpeed, 1.f);   // fart
+    scroll += dt * speedMul * speedMul * 0.9; // kvadratisk: 0→0, 1→0.9, 2→3.6, 3→8.1 bølger/s
 
     const float cy = b.getCentreY();
     const float amp = b.getHeight() * 0.36f;

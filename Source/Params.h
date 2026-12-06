@@ -101,7 +101,7 @@ namespace param
 
         // VCO-display (bare GUI)
         addFloat(dispWidth, "Display bredde", { 1.f, 8.f }, 2.f);
-        addFloat(dispSpeed, "Display fart",   { 0.f, 3.f }, 0.5f);
+        addFloat(dispSpeed, "Display fart",   { 0.f, 3.f }, 1.f);
 
         // Master
         addFloat(masterVol, "Master-volum",        { 0.f, 1.f }, 0.8f);
