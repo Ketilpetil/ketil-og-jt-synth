@@ -310,7 +310,7 @@ MasterSection::MasterSection (juce::AudioProcessorValueTreeState& apvts, std::at
     addAndMakeVisible (hint);
 
     setHint (*this, UTF8STR ("Master: utgangen på hele synthen — volum og glide."));
-    setHint (vuMeter, UTF8STR ("VU-måler: viser hvor høyt synthen spiller akkurat nå."));
+    setHint (vuMeter, UTF8STR ("VU-måler: viser hvor høyt synthen spiller akkurat nå. Rødt = veldig høyt - skru ned master-volumet."));
     masterVol.setHint (UTF8STR ("Master-volum: hvor høyt hele synthen låter."));
     setHint (glideToggle, UTF8STR ("Glide: tonene glir mykt over i hverandre i stedet for å hoppe."));
     glideTime.setHint (UTF8STR ("Hvor lang tid glidet mellom to toner skal ta."));

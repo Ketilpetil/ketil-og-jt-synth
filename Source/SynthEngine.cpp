@@ -290,6 +290,9 @@ void SynthEngine::renderSamples (juce::AudioBuffer<float>& buffer, int from, int
                 v.active = false;
         }
 
+        // myk begrensning etter summering: akkorder klipper aldri hardt i verten
+        mono = std::tanh (mono * 0.9f);
+
         // --- effekter (stereo) ---
         chorusPhase += 0.7f / sr;
         if (chorusPhase >= 1.f) chorusPhase -= std::floor (chorusPhase);

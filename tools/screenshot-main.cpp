@@ -84,23 +84,28 @@ public:
         // DSP-selvtkjøring: send note-on, render 1 sekund, sjekk at det faktisk låter
         {
             juce::MidiBuffer midi;
-            midi.addEvent (juce::MidiMessage::noteOn (1, 60, 0.9f), 0);
-            midi.addEvent (juce::MidiMessage::noteOn (1, 64, 0.9f), 0);
-            midi.addEvent (juce::MidiMessage::noteOn (1, 67, 0.9f), 0);
+            for (int n : { 48, 52, 55, 60, 64, 67, 72, 76 }) // 8-stemmers akkord
+                midi.addEvent (juce::MidiMessage::noteOn (1, n, 0.9f), 0);
             const int blockSize = 512;
             juce::AudioBuffer<float> buf (2, blockSize);
-            double sum = 0.0; int count = 0;
+            double sum = 0.0; int count = 0; float peak = 0.f;
             for (int i = 0; i < 90; ++i) // ~1 sekund ved 44.1 kHz
             {
                 buf.clear();
                 engine_probe (processor, buf, midi);
                 for (int ch = 0; ch < 2; ++ch)
-                    for (int n = 0; n < blockSize; ++n) { sum += (double) buf.getSample (ch, n) * buf.getSample (ch, n); ++count; }
+                    for (int n = 0; n < blockSize; ++n)
+                    {
+                        const float s = buf.getSample (ch, n);
+                        sum += (double) s * s; ++count;
+                        peak = std::max (peak, std::abs (s));
+                    }
                 midi.clear();
             }
-            midi.addEvent (juce::MidiMessage::noteOff (1, 60), 0);
-            midi.addEvent (juce::MidiMessage::noteOff (1, 64), 0);
-            midi.addEvent (juce::MidiMessage::noteOff (1, 67), 0);
+            juce::Logger::writeToLog ("8-stemmers akkord: peak = " + juce::String (peak, 4)
+                                      + (peak <= 1.0f ? "  (OK, klipper ikke)" : "  (FEIL: over 1.0!)"));
+            for (int n : { 48, 52, 55, 60, 64, 67, 72, 76 })
+                midi.addEvent (juce::MidiMessage::noteOff (1, n), 0);
             for (int i = 0; i < 30; ++i)
             {
                 buf.clear();
