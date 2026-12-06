@@ -11,8 +11,12 @@ DIST="dist/macos"
 mkdir -p "$DIST"
 
 echo "== Bygger Release (VST3 + Standalone) =="
-cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+# retry én gang hvis juceaide-testen er flaky
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 || cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
 cmake --build build --target KetilJTSynth_Standalone KetilJTSynth_VST3 -j "$(sysctl -n hw.ncpu)"
+
+# Oppdaterer samtidig VST3-kopien i brukerens plugin-mappe (Bitwig/DAW ser siste versjon med én gang)
+./scripts/sync-vst3-macos.sh
 
 echo "== Ad-hoc-signering (slik at Gatekeeper ikke klager) =="
 # codesign nekter pakker med FinderInfo/resource-fork, så vi fjerner slikt først

@@ -30,6 +30,14 @@ bygget fra én og samme kodebase med det åpne rammeverket [JUCE](https://juce.c
 
 ![Linux-installasjon](docs/images/install-linux.png)
 
+### Teste i Bitwig (eller annen DAW) på denne Macen
+VST3-en installeres automatisk i `~/Library/Audio/Plug-Ins/VST3/` hver gang du bygger
+(`./scripts/build-macos.sh` kjører `scripts/sync-vst3-macos.sh` etter bygget).
+I Bitwig: åpne **Settings → Plug-ins → Add plug-in folder** (hvis nødvendig) og klikk
+**Rescan**, eller slå av/på «Scan at startup». Synthen dukker opp som
+«Ketil og JT er de aller aller kuleste lærerne-synth». Hver nye endring du bygger
+overskriver den gamle VST3-en i samme mappe — samme sted hver gang.
+
 ### Portabel utgave (skolemaskiner uten administratorrettigheter)
 Last ned zip-filen for din plattform (`...-portabel.zip` / `...-portabel.tar.gz`),
 pakk den ut og kjør standalone-programmet direkte — ingen installasjon nødvendig.
