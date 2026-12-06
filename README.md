@@ -53,6 +53,8 @@ pakk den ut og kjør standalone-programmet direkte — ingen installasjon nødve
   Når du setter LFO-mål, beveger målet seg visuelt: mål = **pitch** → bølgeformen
   vrir seg (vibrato), mål = **filter** → filterkurven svinger, mål = **volum** →
   ADSR-grafen pulserer (tremolo). LFO har egen **av/på-bryter**.
+  I VCO-displayet kan du **dra med musen**: horisontalt endrer bredden
+  (antall bølger som vises), vertikalt endrer rullefarten.
 - Klikk **Oppgaver** for sju små øvelser med lydmål (pad, tykk bass, fiolin …).
 - Velg et **preset** øverst til høyre, for eksempel «Første tone» eller «Tykk bass».
 

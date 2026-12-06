@@ -85,24 +85,25 @@ void FilterSection::resized()
     ped.setBounds (r.removeFromBottom (96));
 
     const int gap = 5;
-    const int H = 72 + 56 + 13 + 58 + 3 * gap;
+    const int H = 68 + 48 + 13 + 70 * 2 + 6 + 4 * gap;
     int y = r.getY() + juce::jmax (0, (r.getHeight() - H) / 2);
     auto row = [&] (int h) { juce::Rectangle<int> b (r.getX(), y, r.getWidth(), h); y += h + gap; return b; };
 
-    auto r1 = row (72);
+    auto r1 = row (68);
     const int kw = (r1.getWidth() - 8) / 3;
-    cutoff.setBounds  (r1.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 70));
-    reso.setBounds    (r1.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 70));
-    fEnvAmt.setBounds (r1.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 70));
-    filterDisplay.setBounds (row (56));
+    cutoff.setBounds  (r1.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 66));
+    reso.setBounds    (r1.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 66));
+    fEnvAmt.setBounds (r1.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 66));
+    filterDisplay.setBounds (row (48));
     envLabel.setBounds (row (13));
-    auto r2 = row (58);
-    const int sw = (r2.getWidth() - 12) / 4;
-    fA.setBounds (r2.removeFromLeft (sw).withSizeKeepingCentre (sw - 2, 56));
-    fD.setBounds (r2.removeFromLeft (sw).withSizeKeepingCentre (sw - 2, 56));
-    r2.removeFromLeft (4);
-    fS.setBounds (r2.removeFromLeft (sw).withSizeKeepingCentre (sw - 2, 56));
-    fR.setBounds (r2.removeFromLeft (sw).withSizeKeepingCentre (sw - 2, 56));
+    // Filter-ADSR i 2x2 med store knapper
+    auto r2 = row (70);
+    const int sw = (r2.getWidth() - 6) / 2;
+    fA.setBounds (r2.removeFromLeft (sw).withSizeKeepingCentre (sw - 2, 68));
+    fD.setBounds (r2.withSizeKeepingCentre (sw - 2, 68));
+    auto r3 = row (70);
+    fS.setBounds (r3.removeFromLeft (sw).withSizeKeepingCentre (sw - 2, 68));
+    fR.setBounds (r3.withSizeKeepingCentre (sw - 2, 68));
 }
 
 // ---------------------------------------------------------------------------
@@ -254,11 +255,11 @@ void MasterSection::resized()
     hint.setBounds (r.removeFromBottom (16));
 
     const int gap = 5;
-    const int H = 56 + 88 + 22 + 60 + 3 * gap;
+    const int H = 92 + 88 + 22 + 60 + 3 * gap;
     int y = r.getY() + juce::jmax (0, (r.getHeight() - H) / 2);
     auto place = [&] (int h) { juce::Rectangle<int> b (r.getX(), y, r.getWidth(), h); y += h + gap; return b; };
 
-    vuMeter.setBounds (place (56));
+    vuMeter.setBounds (place (92).withSizeKeepingCentre (36, 92)); // smal og høy
     masterVol.setBounds (place (88).withSizeKeepingCentre (100, 86));
     glideToggle.setBounds (place (22));
     glideTime.setBounds (place (60).withSizeKeepingCentre (92, 58));

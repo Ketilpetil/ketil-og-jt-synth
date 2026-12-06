@@ -70,7 +70,7 @@ void WaveDisplay::paint (juce::Graphics& g)
 
     const double dt = dtSince (lastMs);
     const float lv = lfo.update (dt, lfoRate, lfoWave, lfoOn);
-    scroll += dt * 0.5; // sakte rulling
+    scroll += dt * 0.5 * speedMul; // rullefart (kan endres ved å dra vertikalt)
 
     const float cy = b.getCentreY();
     const float amp = b.getHeight() * 0.36f;
@@ -82,7 +82,7 @@ void WaveDisplay::paint (juce::Graphics& g)
         for (int i = 0; i <= n; ++i)
         {
             const float x = b.getX() + b.getWidth() * (float) i / (float) n;
-            float t = (float) std::fmod (scroll * 2.0 + 2.0 * (float) i / (float) n + phaseShift, 1.0);
+            float t = (float) std::fmod (scroll + cycles * (float) i / (float) n + phaseShift, 1.0);
             if (lfoTarget == 0 && lfoOn && lfoAmt > 0.f)
                 t = (float) std::fmod (t + lv * lfoAmt * 0.10, 1.0); // vibrato: bølgen vrir seg
             const float y = cy - oscWaveValue (t, w) * amp;
@@ -95,6 +95,19 @@ void WaveDisplay::paint (juce::Graphics& g)
     if (subOn)
         drawWave (3, 0.25f, juce::Colours::white.withAlpha (0.25f + 0.45f * subLv), 1.5f);
     drawWave (wave, 0.f, juce::Colour (0xffffb066), 2.2f);
+
+    // hint om at displayet kan dras
+    g.setColour (juce::Colour (0x66ffffff));
+    g.setFont (juce::Font (juce::FontOptions (8.5f)));
+    g.drawText (UTF8STR ("dra ←→ bredde · ↕ fart"), b.toNearestInt(), juce::Justification::bottomRight);
+}
+
+void WaveDisplay::mouseDrag (const juce::MouseEvent& e)
+{
+    cycles   = juce::jlimit (1.f, 8.f, cycles + (e.x - lastX) * 0.02f);   // bredde: antall bølger
+    speedMul = juce::jlimit (0.f, 3.f, speedMul + (lastY - e.y) * 0.01f);  // fart
+    lastX = e.x; lastY = e.y;
+    repaint();
 }
 
 // ---------------------------------------------------------------------------
