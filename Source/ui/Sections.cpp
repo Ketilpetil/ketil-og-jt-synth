@@ -39,15 +39,19 @@ VcoSection::VcoSection (juce::AudioProcessorValueTreeState& apvts)
 
 void VcoSection::resized()
 {
-    auto r = getLocalBounds().reduced (8);
-    r.removeFromTop (28);                       // tittel
-    waveLabel.setBounds (r.removeFromTop (16));
-    waveGroup.setBounds (r.removeFromTop (52));
-    r.removeFromTop (6);
-    subToggle.setBounds (r.removeFromTop (26));
-    r.removeFromTop (4);
-    ped.setBounds (r.removeFromBottom (74));
-    subLevel.setBounds (r.withSizeKeepingCentre (90, 86).expanded (6, 0));
+    auto r = getLocalBounds().reduced (7);
+    r.removeFromTop (24);                       // tittel
+    ped.setBounds (r.removeFromBottom (84));
+
+    const int gap = 5;
+    const int H = 14 + 46 + 24 + 86 + 3 * gap;
+    int y = r.getY() + juce::jmax (0, (r.getHeight() - H) / 2);
+    auto place = [&] (int h) { juce::Rectangle<int> b (r.getX(), y, r.getWidth(), h); y += h + gap; return b; };
+
+    waveLabel.setBounds (place (14));
+    waveGroup.setBounds (place (46));
+    subToggle.setBounds (place (24));
+    subLevel.setBounds (place (86).withSizeKeepingCentre (88, 86));
 }
 
 // ---------------------------------------------------------------------------
@@ -72,22 +76,28 @@ FilterSection::FilterSection (juce::AudioProcessorValueTreeState& apvts)
 
 void FilterSection::resized()
 {
-    auto r = getLocalBounds().reduced (8);
-    r.removeFromTop (28);
-    ped.setBounds (r.removeFromBottom (92));
+    auto r = getLocalBounds().reduced (7);
+    r.removeFromTop (24);
+    ped.setBounds (r.removeFromBottom (96));
 
-    const int kw = (r.getWidth() - 8) / 3;
-    cutoff.setBounds  (r.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 78).expanded (0, 4));
-    reso.setBounds    (r.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 78).expanded (0, 4));
-    fEnvAmt.setBounds (r.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 78).expanded (0, 4));
-    r.removeFromTop (6);
-    envLabel.setBounds (r.removeFromTop (15));
-    const int sw = (r.getWidth() - 12) / 4;
-    fA.setBounds (r.removeFromLeft (sw).withSizeKeepingCentre (sw - 2, 66));
-    fD.setBounds (r.removeFromLeft (sw).withSizeKeepingCentre (sw - 2, 66));
-    r.removeFromLeft (4);
-    fS.setBounds (r.removeFromLeft (sw).withSizeKeepingCentre (sw - 2, 66));
-    fR.setBounds (r.removeFromLeft (sw).withSizeKeepingCentre (sw - 2, 66));
+    const int gap = 5;
+    const int H = 72 + 13 + 58 + 2 * gap;
+    int y = r.getY() + juce::jmax (0, (r.getHeight() - H) / 2);
+    auto row = [&] (int h) { juce::Rectangle<int> b (r.getX(), y, r.getWidth(), h); y += h + gap; return b; };
+
+    auto r1 = row (72);
+    const int kw = (r1.getWidth() - 8) / 3;
+    cutoff.setBounds  (r1.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 70));
+    reso.setBounds    (r1.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 70));
+    fEnvAmt.setBounds (r1.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 70));
+    envLabel.setBounds (row (13));
+    auto r2 = row (58);
+    const int sw = (r2.getWidth() - 12) / 4;
+    fA.setBounds (r2.removeFromLeft (sw).withSizeKeepingCentre (sw - 2, 56));
+    fD.setBounds (r2.removeFromLeft (sw).withSizeKeepingCentre (sw - 2, 56));
+    r2.removeFromLeft (4);
+    fS.setBounds (r2.removeFromLeft (sw).withSizeKeepingCentre (sw - 2, 56));
+    fR.setBounds (r2.removeFromLeft (sw).withSizeKeepingCentre (sw - 2, 56));
 }
 
 // ---------------------------------------------------------------------------
@@ -105,12 +115,15 @@ AmpSection::AmpSection (juce::AudioProcessorValueTreeState& apvts)
 
 void AmpSection::resized()
 {
-    auto r = getLocalBounds().reduced (8);
-    r.removeFromTop (28);
+    auto r = getLocalBounds().reduced (7);
+    r.removeFromTop (24);
     ped.setBounds (r.removeFromBottom (96));
 
-    auto row1 = r.removeFromTop (r.getHeight() / 2);
-    auto row2 = r;
+    const int gap = 6;
+    const int H = 86 * 2 + gap;
+    int y = r.getY() + juce::jmax (0, (r.getHeight() - H) / 2);
+    auto row1 = juce::Rectangle<int> (r.getX(), y, r.getWidth(), 86); y += 86 + gap;
+    auto row2 = juce::Rectangle<int> (r.getX(), y, r.getWidth(), 86);
     const int hw = (row1.getWidth() - 6) / 2;
     aA.setBounds (row1.removeFromLeft (hw).withSizeKeepingCentre (hw - 2, 84));
     aD.setBounds (row1.withSizeKeepingCentre (hw - 2, 84));
@@ -139,19 +152,23 @@ LfoSection::LfoSection (juce::AudioProcessorValueTreeState& apvts)
 
 void LfoSection::resized()
 {
-    auto r = getLocalBounds().reduced (8);
-    r.removeFromTop (28);
-    ped.setBounds (r.removeFromBottom (92));
+    auto r = getLocalBounds().reduced (7);
+    r.removeFromTop (24);
+    ped.setBounds (r.removeFromBottom (96));
 
-    const int kw = (r.getWidth() - 6) / 2;
-    lfoRate.setBounds (r.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 78).expanded (0, 4));
-    lfoAmt.setBounds (r.withSizeKeepingCentre (kw - 2, 78).expanded (0, 4));
-    r.removeFromTop (6);
-    targetLabel.setBounds (r.removeFromTop (15));
-    targetGroup.setBounds (r.removeFromTop (26));
-    r.removeFromTop (6);
-    waveLabel.setBounds (r.removeFromTop (15));
-    waveGroup.setBounds (r.removeFromTop (44));
+    const int gap = 5;
+    const int H = 72 + 13 + 24 + 13 + 42 + 4 * gap;
+    int y = r.getY() + juce::jmax (0, (r.getHeight() - H) / 2);
+    auto place = [&] (int h) { juce::Rectangle<int> b (r.getX(), y, r.getWidth(), h); y += h + gap; return b; };
+
+    auto r1 = place (72);
+    const int kw = (r1.getWidth() - 6) / 2;
+    lfoRate.setBounds (r1.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 70));
+    lfoAmt.setBounds (r1.withSizeKeepingCentre (kw - 2, 70));
+    targetLabel.setBounds (place (13));
+    targetGroup.setBounds (place (24));
+    waveLabel.setBounds (place (13));
+    waveGroup.setBounds (place (42));
 }
 
 // ---------------------------------------------------------------------------
@@ -173,20 +190,23 @@ FxSection::FxSection (juce::AudioProcessorValueTreeState& apvts)
 
 void FxSection::resized()
 {
-    auto r = getLocalBounds().reduced (8);
-    r.removeFromTop (28);
-    ped.setBounds (r.removeFromBottom (86));
+    auto r = getLocalBounds().reduced (7);
+    r.removeFromTop (24);
+    ped.setBounds (r.removeFromBottom (88));
 
-    chorusToggle.setBounds (r.removeFromTop (24));
-    r.removeFromTop (2);
-    chorusAmt.setBounds (r.removeFromTop (80).withSizeKeepingCentre (96, 78));
-    r.removeFromTop (6);
-    delayToggle.setBounds (r.removeFromTop (24));
-    r.removeFromTop (2);
-    const int kw = (r.getWidth() - 8) / 3;
-    delayAmt.setBounds  (r.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 72));
-    delayTime.setBounds (r.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 72));
-    delayFb.setBounds   (r.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 72));
+    const int gap = 5;
+    const int H = 22 + 72 + 22 + 62 + 3 * gap;
+    int y = r.getY() + juce::jmax (0, (r.getHeight() - H) / 2);
+    auto place = [&] (int h) { juce::Rectangle<int> b (r.getX(), y, r.getWidth(), h); y += h + gap; return b; };
+
+    chorusToggle.setBounds (place (22));
+    chorusAmt.setBounds (place (72).withSizeKeepingCentre (92, 70));
+    delayToggle.setBounds (place (22));
+    auto r3 = place (62);
+    const int kw = (r3.getWidth() - 8) / 3;
+    delayAmt.setBounds  (r3.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 60));
+    delayTime.setBounds (r3.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 60));
+    delayFb.setBounds   (r3.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 60));
 }
 
 // ---------------------------------------------------------------------------
@@ -208,14 +228,17 @@ MasterSection::MasterSection (juce::AudioProcessorValueTreeState& apvts)
 
 void MasterSection::resized()
 {
-    auto r = getLocalBounds().reduced (8);
-    r.removeFromTop (28);
-    ped.setBounds (r.removeFromBottom (86));
-    hint.setBounds (r.removeFromBottom (18));
-    r.removeFromTop (4);
-    masterVol.setBounds (r.removeFromTop (92).withSizeKeepingCentre (104, 90));
-    r.removeFromTop (6);
-    glideToggle.setBounds (r.removeFromTop (24));
-    r.removeFromTop (2);
-    glideTime.setBounds (r.withSizeKeepingCentre (96, 72));
+    auto r = getLocalBounds().reduced (7);
+    r.removeFromTop (24);
+    ped.setBounds (r.removeFromBottom (88));
+    hint.setBounds (r.removeFromBottom (16));
+
+    const int gap = 5;
+    const int H = 88 + 22 + 60 + 2 * gap;
+    int y = r.getY() + juce::jmax (0, (r.getHeight() - H) / 2);
+    auto place = [&] (int h) { juce::Rectangle<int> b (r.getX(), y, r.getWidth(), h); y += h + gap; return b; };
+
+    masterVol.setBounds (place (88).withSizeKeepingCentre (100, 86));
+    glideToggle.setBounds (place (22));
+    glideTime.setBounds (place (60).withSizeKeepingCentre (92, 58));
 }

@@ -72,8 +72,9 @@ target_link_libraries(KetilJTSynth PRIVATE
     juce::juce_dsp
     juce::juce_gui_extra
     juce::juce_recommended_config_flags
-    juce::juce_recommended_lto_flags
     juce::juce_recommended_warning_flags
+    # Merk: LTO er bevisst slått av (juce_recommended_lto_flags fjernet) —
+    # BSD-ar på macOS får "Operation timed out" på store LTO-bitcode-objekter.
 )
 
 # ---------------------------------------------------------------------------

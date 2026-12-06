@@ -127,12 +127,12 @@ KnobWithLabel::KnobWithLabel (const juce::String& name, std::function<juce::Stri
     nameLabel.setText (name, juce::dontSendNotification);
     nameLabel.setJustificationType (juce::Justification::centred);
     nameLabel.setColour (juce::Label::textColourId, palette::textDark);
-    nameLabel.setFont (juce::Font (juce::FontOptions (11.5f)).withStyle (juce::Font::bold));
+    nameLabel.setFont (juce::Font (juce::FontOptions (11.f)).withStyle (juce::Font::bold));
     addAndMakeVisible (nameLabel);
 
     valueLabel.setJustificationType (juce::Justification::centred);
     valueLabel.setColour (juce::Label::textColourId, palette::textSoft);
-    valueLabel.setFont (juce::Font (juce::FontOptions (10.5f)));
+    valueLabel.setFont (juce::Font (juce::FontOptions (10.f)));
     addAndMakeVisible (valueLabel);
 
     addAndMakeVisible (knob);
@@ -245,7 +245,7 @@ SectionPanel::SectionPanel (const juce::String& title, juce::Colour bg, juce::Co
     : bgColour (bg), accentColour (accent)
 {
     titleLabel.setText (title, juce::dontSendNotification);
-    titleLabel.setFont (juce::Font (juce::FontOptions (14.f)).withStyle (juce::Font::bold));
+    titleLabel.setFont (juce::Font (juce::FontOptions (13.f)).withStyle (juce::Font::bold));
     titleLabel.setColour (juce::Label::textColourId, palette::textDark);
     titleLabel.setJustificationType (juce::Justification::centredLeft);
     addAndMakeVisible (titleLabel);
@@ -258,7 +258,7 @@ void SectionPanel::paint (juce::Graphics& g)
     g.setColour (accentColour);
     g.drawRoundedRectangle (getLocalBounds().toFloat().reduced (0.5f), 8.f, 2.f);
     // tittel-stripe
-    auto top = getLocalBounds().toFloat().removeFromTop (26.f);
+    auto top = getLocalBounds().toFloat().removeFromTop (24.f);
     g.setColour (accentColour.withAlpha (0.35f));
     g.fillRoundedRectangle (top.reduced (1.f), 7.f);
 }
@@ -267,10 +267,10 @@ void SectionPanel::paint (juce::Graphics& g)
 PedText::PedText (const juce::String& text)
 {
     setText (text, juce::dontSendNotification);
-    setFont (juce::Font (juce::FontOptions (11.f)));
+    setFont (juce::Font (juce::FontOptions (10.5f)));
     setColour (juce::Label::textColourId, palette::textSoft);
     setJustificationType (juce::Justification::topLeft);
-    setMinimumHorizontalScale (0.8f);
+    setMinimumHorizontalScale (0.85f);
 }
 
 // ---------------------------------------------------------------------------

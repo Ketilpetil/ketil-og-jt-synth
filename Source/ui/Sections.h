@@ -32,7 +32,7 @@ public:
 private:
     KnobWithLabel cutoff   { "Cutoff",         fmtHz };
     KnobWithLabel reso     { "Resonans",       fmtPercent };
-    KnobWithLabel fEnvAmt  { "ADSR-mengde",    fmtPercent };
+    KnobWithLabel fEnvAmt  { "Mengde",    fmtPercent };
     juce::Label envLabel   { {}, "Filter-ADSR" };
     KnobWithLabel fA { "Attack",  fmtSecs };
     KnobWithLabel fD { "Decay",   fmtSecs };

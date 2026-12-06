@@ -22,7 +22,7 @@ public:
         processor->prepareToPlay (44100.0, 512);
 
         std::unique_ptr<juce::AudioProcessorEditor> editor (processor->createEditor());
-        editor->setSize (1340, 740);
+        editor->setSize (1160, 490);
 
         juce::Image img = editor->createComponentSnapshot (editor->getLocalBounds());
         juce::File out (juce::File::getCurrentWorkingDirectory().getChildFile ("synth-ui.png"));
