@@ -38,7 +38,9 @@ $env:EXEPATH    = (Resolve-Path $Standalone).Path
 $env:EXENAME    = "$Name.exe"
 $env:BUNDLENAME = $Name   # plUGIN-navn uten filendelse (VST3-bunten heter <navn>.vst3)
 candle.exe packaging\windows\installer.wxs -out build\installer.wixobj
+if ($LASTEXITCODE -ne 0) { Write-Host "candle feilet ($LASTEXITCODE)"; exit $LASTEXITCODE }
 light.exe build\installer.wixobj -out "$Dist\Ketil-og-JT-synth-windows.msi"
+if ($LASTEXITCODE -ne 0) { Write-Host "light feilet ($LASTEXITCODE)"; exit $LASTEXITCODE }
 
 Write-Host '== Ferdig =='
 Get-ChildItem $Dist

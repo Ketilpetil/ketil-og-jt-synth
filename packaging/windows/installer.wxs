@@ -32,9 +32,7 @@
                   <File Id="Vst3DllFile" Source="$(env.VST3PATH)\Contents\x86_64-win\$(env.BUNDLENAME).vst3" KeyPath="yes" />
                 </Component>
               </Directory>
-              <Component Id="Vst3ModuleInfo" Guid="*">
-                <File Id="ModuleInfoFile" Source="$(env.VST3PATH)\Contents\moduleinfo.json" KeyPath="yes" />
-              </Component>
+              <!-- JUCE fjerner moduleinfo.json på Windows - alt ligger i DLL-en -->
             </Directory>
           </Directory>
         </Directory>
@@ -55,7 +53,6 @@
     <Feature Id="Main" Level="1">
       <ComponentRef Id="StandaloneExe" />
       <ComponentRef Id="Vst3Dll" />
-      <ComponentRef Id="Vst3ModuleInfo" />
       <ComponentRef Id="Shortcut" />
     </Feature>
   </Product>
