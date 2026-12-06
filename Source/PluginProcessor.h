@@ -34,6 +34,7 @@ public:
 
     juce::AudioProcessorValueTreeState apvts;
     SynthEngine engine;
+    std::atomic<float> outputLevel { 0.f };   // brukes av VU-måleren i GUI-en
 
 private:
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (KetilJTSynthAudioProcessor)

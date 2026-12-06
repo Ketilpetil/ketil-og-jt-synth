@@ -1,5 +1,4 @@
 #include "Sections.h"
-#include "../AppInfo.h"
 
 juce::String fmtPercent (float v) { return juce::String (juce::roundToInt (juce::jlimit (0.f, 1.f, v) * 100.f)) + " %"; }
 juce::String fmtHz (float v)
@@ -25,11 +24,13 @@ static void styleMiniLabel (juce::Label& l)
 VcoSection::VcoSection (juce::AudioProcessorValueTreeState& apvts)
     : SectionPanel (UTF8STR("1 · Oscillator (VCO)"), palette::vcoBg, juce::Colour (0xff4a86c8)),
       waveGroup (apvts, param::oscWave,
-                 { { 0, "Sinus" }, { 1, "Triangel" }, { 2, "Sag" }, { 3, "Firkant" } }, true)
+                 { { 0, UTF8STR("Sinus") }, { 1, UTF8STR("Triangel") }, { 2, UTF8STR("Sag") }, { 3, UTF8STR("Firkant") } }, true),
+      waveDisplay (apvts)
 {
     styleMiniLabel (waveLabel);
     addAndMakeVisible (waveLabel);
     addAndMakeVisible (waveGroup);
+    addAndMakeVisible (waveDisplay);
     subAttach = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (apvts, param::subOn, subToggle);
     addAndMakeVisible (subToggle);
     subLevel.attach (apvts, param::subLevel);
@@ -44,19 +45,21 @@ void VcoSection::resized()
     ped.setBounds (r.removeFromBottom (84));
 
     const int gap = 5;
-    const int H = 14 + 46 + 24 + 86 + 3 * gap;
+    const int H = 14 + 46 + 52 + 24 + 86 + 4 * gap;
     int y = r.getY() + juce::jmax (0, (r.getHeight() - H) / 2);
     auto place = [&] (int h) { juce::Rectangle<int> b (r.getX(), y, r.getWidth(), h); y += h + gap; return b; };
 
     waveLabel.setBounds (place (14));
     waveGroup.setBounds (place (46));
+    waveDisplay.setBounds (place (52));
     subToggle.setBounds (place (24));
     subLevel.setBounds (place (86).withSizeKeepingCentre (88, 86));
 }
 
 // ---------------------------------------------------------------------------
 FilterSection::FilterSection (juce::AudioProcessorValueTreeState& apvts)
-    : SectionPanel (UTF8STR("2 · Filter"), palette::filterBg, juce::Colour (0xff4d9e57))
+    : SectionPanel (UTF8STR("2 · Filter"), palette::filterBg, juce::Colour (0xff4d9e57)),
+      filterDisplay (apvts)
 {
     cutoff.attach (apvts, param::cutoff);
     reso.attach (apvts, param::reso);
@@ -68,6 +71,7 @@ FilterSection::FilterSection (juce::AudioProcessorValueTreeState& apvts)
     addAndMakeVisible (cutoff);
     addAndMakeVisible (reso);
     addAndMakeVisible (fEnvAmt);
+    addAndMakeVisible (filterDisplay);
     styleMiniLabel (envLabel);
     addAndMakeVisible (envLabel);
     addAndMakeVisible (fA); addAndMakeVisible (fD); addAndMakeVisible (fS); addAndMakeVisible (fR);
@@ -81,7 +85,7 @@ void FilterSection::resized()
     ped.setBounds (r.removeFromBottom (96));
 
     const int gap = 5;
-    const int H = 72 + 13 + 58 + 2 * gap;
+    const int H = 72 + 56 + 13 + 58 + 3 * gap;
     int y = r.getY() + juce::jmax (0, (r.getHeight() - H) / 2);
     auto row = [&] (int h) { juce::Rectangle<int> b (r.getX(), y, r.getWidth(), h); y += h + gap; return b; };
 
@@ -90,6 +94,7 @@ void FilterSection::resized()
     cutoff.setBounds  (r1.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 70));
     reso.setBounds    (r1.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 70));
     fEnvAmt.setBounds (r1.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 70));
+    filterDisplay.setBounds (row (56));
     envLabel.setBounds (row (13));
     auto r2 = row (58);
     const int sw = (r2.getWidth() - 12) / 4;
@@ -102,12 +107,14 @@ void FilterSection::resized()
 
 // ---------------------------------------------------------------------------
 AmpSection::AmpSection (juce::AudioProcessorValueTreeState& apvts)
-    : SectionPanel (UTF8STR("3 · Forsterker (ADSR)"), palette::ampBg, juce::Colour (0xffc9a227))
+    : SectionPanel (UTF8STR("3 · Forsterker (ADSR)"), palette::ampBg, juce::Colour (0xffc9a227)),
+      adsrDisplay (apvts)
 {
     aA.attach (apvts, param::aAttack);
     aD.attach (apvts, param::aDecay);
     aS.attach (apvts, param::aSustain);
     aR.attach (apvts, param::aRelease);
+    addAndMakeVisible (adsrDisplay);
     addAndMakeVisible (aA); addAndMakeVisible (aD);
     addAndMakeVisible (aS); addAndMakeVisible (aR);
     addAndMakeVisible (ped);
@@ -120,8 +127,10 @@ void AmpSection::resized()
     ped.setBounds (r.removeFromBottom (96));
 
     const int gap = 6;
-    const int H = 86 * 2 + gap;
+    const int H = 64 + 86 * 2 + 2 * gap;
     int y = r.getY() + juce::jmax (0, (r.getHeight() - H) / 2);
+    adsrDisplay.setBounds (juce::Rectangle<int> (r.getX(), y, r.getWidth(), 64));
+    y += 64 + gap;
     auto row1 = juce::Rectangle<int> (r.getX(), y, r.getWidth(), 86); y += 86 + gap;
     auto row2 = juce::Rectangle<int> (r.getX(), y, r.getWidth(), 86);
     const int hw = (row1.getWidth() - 6) / 2;
@@ -134,9 +143,13 @@ void AmpSection::resized()
 // ---------------------------------------------------------------------------
 LfoSection::LfoSection (juce::AudioProcessorValueTreeState& apvts)
     : SectionPanel (UTF8STR("4 · LFO"), palette::lfoBg, juce::Colour (0xff8e6cc9)),
-      targetGroup (apvts, param::lfoTarget, { { 0, "Pitch" }, { 1, "Filter" }, { 2, "Volum" } }, false),
-      waveGroup (apvts, param::lfoWave, { { 0, "Sinus" }, { 1, "Trekant" }, { 2, "Firkant" } }, true)
+      lfoDisplay (apvts),
+      targetGroup (apvts, param::lfoTarget, { { 0, UTF8STR("Pitch") }, { 1, UTF8STR("Filter") }, { 2, UTF8STR("Volum") } }, false),
+      waveGroup (apvts, param::lfoWave, { { 0, UTF8STR("Sinus") }, { 1, UTF8STR("Trekant") }, { 2, UTF8STR("Firkant") } }, true)
 {
+    lfoAttach = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (apvts, param::lfoOn, lfoToggle);
+    addAndMakeVisible (lfoDisplay);
+    addAndMakeVisible (lfoToggle);
     lfoRate.attach (apvts, param::lfoRate);
     lfoAmt.attach (apvts, param::lfoAmt);
     addAndMakeVisible (lfoRate);
@@ -157,10 +170,12 @@ void LfoSection::resized()
     ped.setBounds (r.removeFromBottom (96));
 
     const int gap = 5;
-    const int H = 72 + 13 + 24 + 13 + 42 + 4 * gap;
+    const int H = 50 + 22 + 72 + 13 + 24 + 13 + 42 + 6 * gap;
     int y = r.getY() + juce::jmax (0, (r.getHeight() - H) / 2);
     auto place = [&] (int h) { juce::Rectangle<int> b (r.getX(), y, r.getWidth(), h); y += h + gap; return b; };
 
+    lfoDisplay.setBounds (place (50));
+    lfoToggle.setBounds (place (22));
     auto r1 = place (72);
     const int kw = (r1.getWidth() - 6) / 2;
     lfoRate.setBounds (r1.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 70));
@@ -173,7 +188,8 @@ void LfoSection::resized()
 
 // ---------------------------------------------------------------------------
 FxSection::FxSection (juce::AudioProcessorValueTreeState& apvts)
-    : SectionPanel (UTF8STR("5 · Effekt"), palette::fxBg, juce::Colour (0xffc96a6a))
+    : SectionPanel (UTF8STR("5 · Effekt"), palette::fxBg, juce::Colour (0xffc96a6a)),
+      echoDisplay (apvts)
 {
     chorusAttach = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (apvts, param::chorusOn, chorusToggle);
     delayAttach  = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (apvts, param::delayOn, delayToggle);
@@ -185,6 +201,7 @@ FxSection::FxSection (juce::AudioProcessorValueTreeState& apvts)
     delayTime.attach (apvts, param::delayTime);
     delayFb.attach (apvts, param::delayFb);
     addAndMakeVisible (delayAmt); addAndMakeVisible (delayTime); addAndMakeVisible (delayFb);
+    addAndMakeVisible (echoDisplay);
     addAndMakeVisible (ped);
 }
 
@@ -195,7 +212,7 @@ void FxSection::resized()
     ped.setBounds (r.removeFromBottom (88));
 
     const int gap = 5;
-    const int H = 22 + 72 + 22 + 62 + 3 * gap;
+    const int H = 22 + 72 + 22 + 62 + 40 + 4 * gap;
     int y = r.getY() + juce::jmax (0, (r.getHeight() - H) / 2);
     auto place = [&] (int h) { juce::Rectangle<int> b (r.getX(), y, r.getWidth(), h); y += h + gap; return b; };
 
@@ -207,13 +224,16 @@ void FxSection::resized()
     delayAmt.setBounds  (r3.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 60));
     delayTime.setBounds (r3.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 60));
     delayFb.setBounds   (r3.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 60));
+    echoDisplay.setBounds (place (40));
 }
 
 // ---------------------------------------------------------------------------
-MasterSection::MasterSection (juce::AudioProcessorValueTreeState& apvts)
-    : SectionPanel (UTF8STR("6 · Master"), palette::masterBg, juce::Colour (0xff6a6a7a))
+MasterSection::MasterSection (juce::AudioProcessorValueTreeState& apvts, std::atomic<float>& outputLevel)
+    : SectionPanel (UTF8STR("6 · Master"), palette::masterBg, juce::Colour (0xff6a6a7a)),
+      vuMeter (apvts, outputLevel)
 {
     masterVol.attach (apvts, param::masterVol);
+    addAndMakeVisible (vuMeter);
     addAndMakeVisible (masterVol);
     glideAttach = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (apvts, param::glideOn, glideToggle);
     addAndMakeVisible (glideToggle);
@@ -234,10 +254,11 @@ void MasterSection::resized()
     hint.setBounds (r.removeFromBottom (16));
 
     const int gap = 5;
-    const int H = 88 + 22 + 60 + 2 * gap;
+    const int H = 56 + 88 + 22 + 60 + 3 * gap;
     int y = r.getY() + juce::jmax (0, (r.getHeight() - H) / 2);
     auto place = [&] (int h) { juce::Rectangle<int> b (r.getX(), y, r.getWidth(), h); y += h + gap; return b; };
 
+    vuMeter.setBounds (place (56));
     masterVol.setBounds (place (88).withSizeKeepingCentre (100, 86));
     glideToggle.setBounds (place (22));
     glideTime.setBounds (place (60).withSizeKeepingCentre (92, 58));

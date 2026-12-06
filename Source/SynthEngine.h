@@ -110,6 +110,7 @@ private:
         juce::AudioParameterFloat* fEnvAmt = nullptr;
         juce::AudioParameterFloat* fA = nullptr, * fD = nullptr, * fS = nullptr, * fR = nullptr;
         juce::AudioParameterFloat* aA = nullptr, * aD = nullptr, * aS = nullptr, * aR = nullptr;
+        juce::AudioParameterBool*  lfoOn = nullptr;
         juce::AudioParameterFloat* lfoRate = nullptr, * lfoAmt = nullptr;
         juce::AudioParameterInt*   lfoWave = nullptr;
         juce::AudioParameterInt*   lfoTarget = nullptr;

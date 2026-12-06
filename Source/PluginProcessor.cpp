@@ -28,6 +28,17 @@ void KetilJTSynthAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
     engine.process (buffer, midi);
+
+    // oppdater utgangsnivå for VU-måleren i GUI-en
+    double sum = 0.0;
+    for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
+        for (int i = 0; i < buffer.getNumSamples(); ++i)
+        {
+            const float s = buffer.getSample (ch, i);
+            sum += (double) s * s;
+        }
+    const float rms = (float) std::sqrt (sum / (double) (buffer.getNumChannels() * juce::jmax (1, buffer.getNumSamples())));
+    outputLevel = std::max (juce::jmin (1.f, rms * 2.5f), outputLevel.load() * 0.92f);
 }
 
 void KetilJTSynthAudioProcessor::processBlock (juce::AudioBuffer<double>& buffer, juce::MidiBuffer& midi)
@@ -43,6 +54,16 @@ void KetilJTSynthAudioProcessor::processBlock (juce::AudioBuffer<double>& buffer
         for (int i = 0; i < floatBuffer.getNumSamples(); ++i)
             dst[i] = (double) src[i];
     }
+
+    double sum = 0.0;
+    for (int ch = 0; ch < floatBuffer.getNumChannels(); ++ch)
+        for (int i = 0; i < floatBuffer.getNumSamples(); ++i)
+        {
+            const float s = floatBuffer.getSample (ch, i);
+            sum += (double) s * s;
+        }
+    const float rms = (float) std::sqrt (sum / (double) (floatBuffer.getNumChannels() * juce::jmax (1, floatBuffer.getNumSamples())));
+    outputLevel = std::max (juce::jmin (1.f, rms * 2.5f), outputLevel.load() * 0.92f);
 }
 
 juce::AudioProcessorEditor* KetilJTSynthAudioProcessor::createEditor()

@@ -17,6 +17,7 @@ SynthEngine::SynthEngine (juce::AudioProcessorValueTreeState& apvts)
     p.aD        = dynamic_cast<juce::AudioParameterFloat*> (getF (param::aDecay));
     p.aS        = dynamic_cast<juce::AudioParameterFloat*> (getF (param::aSustain));
     p.aR        = dynamic_cast<juce::AudioParameterFloat*> (getF (param::aRelease));
+    p.lfoOn     = dynamic_cast<juce::AudioParameterBool*>  (getF (param::lfoOn));
     p.lfoRate   = dynamic_cast<juce::AudioParameterFloat*> (getF (param::lfoRate));
     p.lfoAmt    = dynamic_cast<juce::AudioParameterFloat*> (getF (param::lfoAmt));
     p.lfoWave   = dynamic_cast<juce::AudioParameterInt*>   (getF (param::lfoWave));
@@ -194,6 +195,7 @@ void SynthEngine::renderSamples (juce::AudioBuffer<float>& buffer, int from, int
     const bool  chorusOn    = p.chorusOn  != nullptr && p.chorusOn->get();
     const bool  delayOn     = p.delayOn   != nullptr && p.delayOn->get();
     const bool  glideOn     = p.glideOn   != nullptr && p.glideOn->get();
+    const bool  lfoOn       = p.lfoOn     != nullptr && p.lfoOn->get();
     const float fA = p.fA != nullptr ? p.fA->get() : 0.01f;
     const float fD = p.fD != nullptr ? p.fD->get() : 0.3f;
     const float fS = p.fS != nullptr ? p.fS->get() : 0.6f;
@@ -221,10 +223,13 @@ void SynthEngine::renderSamples (juce::AudioBuffer<float>& buffer, int from, int
         const float masterVol = sm.masterVol.getNextValue(); sm.masterVol.setTargetValue (p.masterVol != nullptr ? p.masterVol->get() : 0.8f);
         const float glideTime = sm.glideTime.getNextValue(); sm.glideTime.setTargetValue (p.glideTime != nullptr ? p.glideTime->get() : 0.08f);
 
-        // --- global LFO ---
-        lfoPhase += lfoRate / sr;
-        if (lfoPhase >= 1.f) lfoPhase -= std::floor (lfoPhase);
-        const float lfo = lfoValue (lfoPhase, lfoWave);
+        // --- global LFO (kan slås helt av) ---
+        if (lfoOn)
+        {
+            lfoPhase += lfoRate / sr;
+            if (lfoPhase >= 1.f) lfoPhase -= std::floor (lfoPhase);
+        }
+        const float lfo = lfoOn ? lfoValue (lfoPhase, lfoWave) : 0.f;
 
         const float lfoPitch  = (lfoTarget == 0) ? lfo * lfoAmt * 2.f : 0.f;   // ±2 semitoner
         const float lfoFilter = (lfoTarget == 1) ? lfo * lfoAmt * 3.f : 0.f;   // ±3 oktaver

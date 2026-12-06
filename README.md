@@ -47,7 +47,13 @@ pakk den ut og kjør standalone-programmet direkte — ingen installasjon nødve
 - Panelene går fra venstre mot høyre, som på en klassisk analog polysynth:
   **Oscillator → Filter → Forsterker (ADSR) → LFO → Effekt → Master**.
 - Hver seksjon har en kort forklaring og en «Prøv …»-oppfordring.
-- Klikk **Oppgaver** for åtte små øvelser med lydmål (pad, tykk bass, fiolin …).
+- Hver seksjon har et **levende display**: bølgeformen ruller i VCO, filterkurven
+  (med cutoff-markør) i Filter, ADSR-envelopen med løpende prikk i Forsterker,
+  LFO-bølgen i LFO, ekko-visualisering i Effekt og en VU-måler i Master.
+  Når du setter LFO-mål, beveger målet seg visuelt: mål = **pitch** → bølgeformen
+  vrir seg (vibrato), mål = **filter** → filterkurven svinger, mål = **volum** →
+  ADSR-grafen pulserer (tremolo). LFO har egen **av/på-bryter**.
+- Klikk **Oppgaver** for sju små øvelser med lydmål (pad, tykk bass, fiolin …).
 - Velg et **preset** øverst til høyre, for eksempel «Første tone» eller «Tykk bass».
 
 ## Bygge fra kildekode (VST3 + standalone fra samme kodebase)

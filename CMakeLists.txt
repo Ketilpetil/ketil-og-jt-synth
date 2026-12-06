@@ -55,6 +55,8 @@ target_sources(KetilJTSynth PRIVATE
     Source/PluginEditor.cpp
     Source/ui/Widgets.h
     Source/ui/Widgets.cpp
+    Source/ui/Displays.h
+    Source/ui/Displays.cpp
     Source/ui/Sections.h
     Source/ui/Sections.cpp
 )
@@ -93,6 +95,7 @@ if(KETILJT_BUILD_SCREENSHOT_TOOL)
         Source/PluginProcessor.cpp
         Source/PluginEditor.cpp
         Source/ui/Widgets.cpp
+        Source/ui/Displays.cpp
         Source/ui/Sections.cpp
     )
     target_compile_definitions(KetilJTSynthScreenshot PRIVATE

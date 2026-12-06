@@ -3,7 +3,7 @@
 
 KetilJTSynthAudioProcessorEditor::KetilJTSynthAudioProcessorEditor (KetilJTSynthAudioProcessor& p)
     : AudioProcessorEditor (&p), processor (p),
-      vco (p.apvts), filter (p.apvts), amp (p.apvts), lfo (p.apvts), fx (p.apvts), master (p.apvts)
+      vco (p.apvts), filter (p.apvts), amp (p.apvts), lfo (p.apvts), fx (p.apvts), master (p.apvts, p.outputLevel)
 {
     oldLaf = &juce::LookAndFeel::getDefaultLookAndFeel();
     juce::LookAndFeel::setDefaultLookAndFeel (&laf);

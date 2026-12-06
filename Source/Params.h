@@ -19,6 +19,7 @@ namespace param
     inline const juce::String aDecay     { "aDecay" };
     inline const juce::String aSustain   { "aSustain" };
     inline const juce::String aRelease   { "aRelease" };
+    inline const juce::String lfoOn      { "lfoOn" };       // bool
     inline const juce::String lfoRate    { "lfoRate" };     // Hz, log
     inline const juce::String lfoAmt     { "lfoAmt" };      // 0..1
     inline const juce::String lfoWave    { "lfoWave" };     // 0 sinus, 1 trekant, 2 firkant
@@ -82,6 +83,7 @@ namespace param
         addFloat(aRelease, "Release",              logRange (0.001f, 10.f, 0.1f),  0.35f);
 
         // LFO
+        addBool (lfoOn,    "LFO på",              true);
         addFloat(lfoRate,   "LFO hastighet",       logRange (0.05f, 20.f, 2.f), 5.f);
         addFloat(lfoAmt,    "LFO mengde",          { 0.f, 1.f }, 0.f);
         addInt  (lfoWave,   UTF8STR("LFO bølgeform"),       0, 2, 0);
