@@ -9,8 +9,9 @@
            Language="1044"
            Version="1.0.0"
            Manufacturer="Ketil og JT"
-           UpgradeCode="7b3e9a2c-5f1d-4c8e-9a6b-2d1f0e8c5a44">
-    <Package InstallerVersion="200" Compressed="yes" InstallScope="perMachine" Codepage="1252" Languages="1044" />
+           UpgradeCode="7b3e9a2c-5f1d-4c8e-9a6b-2d1f0e8c5a44"
+           Codepage="1252">
+    <Package InstallerVersion="200" Compressed="yes" InstallScope="perMachine" Languages="1044" />
     <MajorUpgrade DowngradeErrorMessage="En nyere versjon er allerede installert." />
     <MediaTemplate EmbedCab="yes" />
 
