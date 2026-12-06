@@ -1,0 +1,95 @@
+# Bygger ferdige installasjonsfiler for Windows, macOS og Linux og publiserer
+# dem som en GitHub Release — én tag (f.eks. v1.0.0) utløser hele bygget.
+name: Release
+
+on:
+  push:
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Installer verktøy
+        run: |
+          brew install ninja cmake
+      - name: Bygg og pakk (.pkg + portabel zip)
+        run: |
+          chmod +x scripts/*.sh packaging/macos/*.sh
+          packaging/macos/make-macos-dist.sh
+      - name: Last opp artefakter
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-dist
+          path: dist/macos/*
+
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Installer WiX v3 (for .msi)
+        run: choco install wixtoolset --version=3.11.2 -y
+      - name: Bygg og pakk (.msi + portabel zip)
+        shell: pwsh
+        run: powershell -ExecutionPolicy Bypass -File packaging\windows\build-windows.ps1
+      - name: Last opp artefakter
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-dist
+          path: dist/windows/*
+
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Installer JUCE-avhengigheter
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential ninja-build cmake \
+            libasound2-dev libjack-jackd2-dev ladspa-sdk libcurl4-openssl-dev \
+            libfreetype6-dev libfontconfig1-dev libx11-dev libxext-dev \
+            libxinerama-dev libxrandr-dev libxcursor-dev libxcomposite-dev \
+            libgl1-mesa-dev libglu1-mesa-dev mesa-common-dev dpkg-dev zip
+      - name: Bygg og pakk (.deb + portabel tar.gz)
+        run: |
+          chmod +x scripts/*.sh packaging/linux/*.sh
+          packaging/linux/build-linux.sh
+      - name: Last opp artefakter
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-dist
+          path: dist/linux/*
+
+  release:
+    needs: [ macos, windows, linux ]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist-all
+          pattern: '*-dist'
+          merge-multiple: true
+      - name: Publiser GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist-all/*
+          name: "Ketil og JT-synth ${{ github.ref_name }}"
+          body: |
+            Ferdige installasjonsfiler — dobbeltklikk og følg veiviseren, VST3 havner riktig sted automatisk:
+
+            - **macOS**: `Ketil-og-JT-synth-macos.pkg` (VST3 → /Library/Audio/Plug-Ins/VST3)
+            - **Windows**: `Ketil-og-JT-synth-windows.msi` (VST3 → C:\Program Files\Common Files\VST3)
+            - **Linux**: `ketil-jt-synth_1.0.0_amd64.deb` (VST3 → /usr/local/lib/vst3)
+            - Portabel zip/tar.gz for skolemaskiner uten admin-rettigheter: pakk ut og kjør.
+          generate_release_notes: true

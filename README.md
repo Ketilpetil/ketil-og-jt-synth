@@ -5,6 +5,19 @@ synthesizer-begreper — slik at kunnskapen kan overføres til hvilken som helst
 Synthen leveres både som **VST3-plugin** og som **frittstående program** (standalone),
 bygget fra én og samme kodebase med det åpne rammeverket [JUCE](https://juce.com) (GPLv3).
 
+## ⬇️ Last ned ferdig installasjonsfil
+
+👉 **[Gå til Releases og last ned nyeste versjon](https://github.com/Ketilpetil/ketil-og-jt-synth/releases/latest)**
+
+Velg riktig fil for maskinen din — installasjonen setter VST3-en på riktig sted automatisk:
+
+| Maskin | Last ned | Hva skjer ved dobbeltklikk |
+|---|---|---|
+| **macOS** | `Ketil-og-JT-synth-macos.pkg` | VST3 havner i `/Library/Audio/Plug-Ins/VST3` og programmet i Programmer — DAW-en finner den med én gang |
+| **Windows** | `Ketil-og-JT-synth-windows.msi` | VST3 havner i `C:\Program Files\Common Files\VST3` og snarvei i Start-menyen — ingen mapper å velge |
+| **Linux** | `ketil-jt-synth_1.0.0_amd64.deb` | `sudo dpkg -i ketil-jt-synth_1.0.0_amd64.deb` → VST3 i `/usr/local/lib/vst3` + menyoppføring |
+| Skolemaskin uten admin | `...-portabel.zip` (macOS/Windows) eller `...-portabel.tar.gz` (Linux) | Pakk ut og kjør — ingen installasjon |
+
 ![Synthens panel](docs/images/synth-ui.png)
 
 ## Kom i gang (installasjon på under to minutter)

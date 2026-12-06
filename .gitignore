@@ -2,3 +2,4 @@ build/
 build-shot/
 __pycache__/
 *.o
+dist/
