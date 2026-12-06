@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- WiX-installer: plasserer VST3 i Common Files\VST3 og standalone i Program Files,
-     helt uten valg av mapper. Bygges av build-windows.ps1. -->
+<!-- WiX-installer: plasserer hele VST3-bunten i Common Files\VST3 og standalone i Program Files,
+     helt uten valg av mapper. Bygges av build-windows.ps1.
+     Miljøvariabler som settes av skriptet: BUNDLENAME (plugin-navn uten filendelse),
+     VST3PATH (stien til .vst3-bunten), EXEPATH, EXENAME. -->
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
   <Product Id="*"
            Name="Ketil og JT er de aller aller kuleste lærerne-synth"
@@ -22,9 +24,19 @@
       </Directory>
       <Directory Id="CommonFiles64Folder">
         <Directory Id="VST3DIR" Name="VST3">
-          <Component Id="Vst3Bundle" Guid="*">
-            <File Id="Vst3File" Source="$(env.VST3PATH)\Contents\x86_64-win\$(env.EXENAME).vst3" KeyPath="yes" Name="$(env.EXENAME).vst3" />
-          </Component>
+          <!-- VST3 på Windows er en mappe (bundle) som heter <navn>.vst3 -->
+          <Directory Id="VST3BUNDLE" Name="$(env.BUNDLENAME).vst3">
+            <Directory Id="VST3CONTENTS" Name="Contents">
+              <Directory Id="VST3X8664" Name="x86_64-win">
+                <Component Id="Vst3Dll" Guid="*">
+                  <File Id="Vst3DllFile" Source="$(env.VST3PATH)\Contents\x86_64-win\$(env.BUNDLENAME).vst3" KeyPath="yes" />
+                </Component>
+              </Directory>
+              <Component Id="Vst3ModuleInfo" Guid="*">
+                <File Id="ModuleInfoFile" Source="$(env.VST3PATH)\Contents\moduleinfo.json" KeyPath="yes" />
+              </Component>
+            </Directory>
+          </Directory>
         </Directory>
       </Directory>
       <Directory Id="ProgramMenuFolder">
@@ -42,7 +54,8 @@
 
     <Feature Id="Main" Level="1">
       <ComponentRef Id="StandaloneExe" />
-      <ComponentRef Id="Vst3Bundle" />
+      <ComponentRef Id="Vst3Dll" />
+      <ComponentRef Id="Vst3ModuleInfo" />
       <ComponentRef Id="Shortcut" />
     </Feature>
   </Product>
