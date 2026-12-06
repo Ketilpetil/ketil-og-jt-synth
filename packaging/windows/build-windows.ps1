@@ -41,6 +41,7 @@ candle.exe packaging\windows\installer.wxs -out build\installer.wixobj
 if ($LASTEXITCODE -ne 0) { Write-Host "candle feilet ($LASTEXITCODE)"; exit $LASTEXITCODE }
 light.exe build\installer.wixobj -out "$Dist\Ketil-og-JT-synth-windows.msi"
 if ($LASTEXITCODE -ne 0) { Write-Host "light feilet ($LASTEXITCODE)"; exit $LASTEXITCODE }
+Remove-Item "$Dist\*.wixpdb" -ErrorAction SilentlyContinue   # debug-symboler skal ikke med i releasen
 
 Write-Host '== Ferdig =='
 Get-ChildItem $Dist
