@@ -101,11 +101,12 @@ void SynthLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int wi
                                                  juce::PathStrokeType::EndCapStyle::rounded));
     }
 
-    // peker (hvit linje, som på JUNO-60) — samme vinkelkonvensjon som addCentredArc (0 = 3-klokken, med klokken)
-    const float px = centre.x + std::cos (angle) * (radius - 9.f);
-    const float py = centre.y + std::sin (angle) * (radius - 9.f);
-    const float bx = centre.x + std::cos (angle) * (radius - 16.f);
-    const float by = centre.y + std::sin (angle) * (radius - 16.f);
+    // peker (hvit linje, som på JUNO-60). JUCE måler buens vinkler med klokken fra 12-klokken,
+    // så punkt på vinkel a = (cx + r*sin a, cy - r*cos a) = (cos(a - pi/2), sin(a - pi/2))
+    const float px = centre.x + std::cos (angle - juce::MathConstants<float>::halfPi) * (radius - 9.f);
+    const float py = centre.y + std::sin (angle - juce::MathConstants<float>::halfPi) * (radius - 9.f);
+    const float bx = centre.x + std::cos (angle - juce::MathConstants<float>::halfPi) * (radius - 16.f);
+    const float by = centre.y + std::sin (angle - juce::MathConstants<float>::halfPi) * (radius - 16.f);
     g.setColour (juce::Colours::white);
     g.drawLine (juce::Line<float> (bx, by, px, py), 2.5f);
 }
