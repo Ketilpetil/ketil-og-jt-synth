@@ -2,6 +2,7 @@
 #include <juce_gui_extra/juce_gui_extra.h>
 #include "../AppInfo.h"
 #include "../Params.h"
+#include "../NotePulse.h"
 
 // Felles LFO-animasjon for displayene (samme formel som i SynthEngine)
 class LfoAnimator
@@ -67,17 +68,19 @@ private:
     double lastMs = 0.0;
 };
 
-// Forsterker: ADSR-graf med prikk som løper langs envelopen; pulserer når LFO-mål = volum
+// Forsterker: ADSR-graf som følger faktiske MIDI-tangenter (playhead langs envelopen);
+// pulserer når LFO-mål = volum
 class AdsrDisplay : public juce::Component, private juce::Timer
 {
 public:
-    explicit AdsrDisplay (juce::AudioProcessorValueTreeState& apvts);
+    AdsrDisplay (juce::AudioProcessorValueTreeState& apvts, const NotePulse& pulse);
     void paint (juce::Graphics& g) override;
     void timerCallback() override { repaint(); }
 private:
     juce::AudioProcessorValueTreeState& apvts;
+    const NotePulse& pulse;
     LfoAnimator lfo;
-    double anim = 0.0, lastMs = 0.0;
+    double lastMs = 0.0;
 };
 
 // LFO: rullende LFO-bølge; grå/flat når LFO er av

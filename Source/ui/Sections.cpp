@@ -139,9 +139,9 @@ void FilterSection::resized()
 }
 
 // ---------------------------------------------------------------------------
-AmpSection::AmpSection (juce::AudioProcessorValueTreeState& apvts)
+AmpSection::AmpSection (juce::AudioProcessorValueTreeState& apvts, const NotePulse& pulse)
     : SectionPanel (UTF8STR("FORSTERKER (VCA + ADSR)"), palette::ampBg, juce::Colour (0xffc9a227)),
-      adsrDisplay (apvts)
+      adsrDisplay (apvts, pulse)
 {
     aA.attach (apvts, param::aAttack);
     aD.attach (apvts, param::aDecay);
@@ -153,7 +153,7 @@ AmpSection::AmpSection (juce::AudioProcessorValueTreeState& apvts)
     addAndMakeVisible (ped);
 
     setHint (*this, UTF8STR ("Forsterker (ADSR): styrer hvordan volumet utvikler seg over tid."));
-    setHint (adsrDisplay, UTF8STR ("ADSR-grafen: den gule prikken viser hvordan volumet beveger seg akkurat nå."));
+    setHint (adsrDisplay, UTF8STR ("ADSR-grafen: den gule prikken følger med i sanntid når du trykker og slipper tangenter på MIDI-keyboardet."));
     aA.setHint (UTF8STR ("Attack: hvor fort volumet stiger når du trykker ned tangenten."));
     aD.setHint (UTF8STR ("Decay: hvor fort volumet faller etter attack, ned til sustain."));
     aS.setHint (UTF8STR ("Sustain: volumet mens du holder tangenten inne."));

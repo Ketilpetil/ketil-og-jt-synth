@@ -65,6 +65,22 @@ public:
         }
 
 
+        // skjermdump mens en tangent holdes inne (ADSR-playhead skal stå i sustain)
+        {
+            juce::MidiBuffer midi;
+            midi.addEvent (juce::MidiMessage::noteOn (1, 60, 0.9f), 0);
+            juce::AudioBuffer<float> buf (2, 512);
+            for (int i = 0; i < 30; ++i) { buf.clear(); engine_probe (processor, buf, midi); midi.clear(); }
+            juce::Image img3 = editor->createComponentSnapshot (editor->getLocalBounds());
+            juce::File out3 (juce::File::getCurrentWorkingDirectory().getChildFile ("synth-adsr.png"));
+            juce::FileOutputStream fos3 (out3);
+            juce::PNGImageFormat png3;
+            if (png3.writeImageToStream (img3, fos3))
+                juce::Logger::writeToLog ("Skrev " + out3.getFullPathName());
+            midi.addEvent (juce::MidiMessage::noteOff (1, 60), 0);
+            for (int i = 0; i < 4; ++i) { buf.clear(); engine_probe (processor, buf, midi); midi.clear(); }
+        }
+
         // DSP-selvtkjøring: send note-on, render 1 sekund, sjekk at det faktisk låter
         {
             juce::MidiBuffer midi;

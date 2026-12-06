@@ -50,7 +50,7 @@ private:
 class AmpSection : public SectionPanel
 {
 public:
-    explicit AmpSection (juce::AudioProcessorValueTreeState& apvts);
+    AmpSection (juce::AudioProcessorValueTreeState& apvts, const NotePulse& pulse);
     void resized() override;
 private:
     AdsrDisplay adsrDisplay;

@@ -2,6 +2,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "SynthEngine.h"
 #include "Params.h"
+#include "NotePulse.h"
 
 class KetilJTSynthAudioProcessor : public juce::AudioProcessor
 {
@@ -35,7 +36,10 @@ public:
     juce::AudioProcessorValueTreeState apvts;
     SynthEngine engine;
     std::atomic<float> outputLevel { 0.f };   // brukes av VU-måleren i GUI-en
+    NotePulse notePulse;                       // brukes av ADSR-displayet i GUI-en
 
 private:
+    void trackMidiPulse (const juce::MidiBuffer& midi);
+
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (KetilJTSynthAudioProcessor)
 };

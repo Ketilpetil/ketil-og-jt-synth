@@ -23,10 +23,35 @@ void KetilJTSynthAudioProcessor::releaseResources()
     engine.reset();
 }
 
+void KetilJTSynthAudioProcessor::trackMidiPulse (const juce::MidiBuffer& midi)
+{
+    for (const auto metadata : midi)
+    {
+        const auto m = metadata.getMessage();
+        const double now = juce::Time::getMillisecondCounterHiRes();
+        if (m.isNoteOn())
+        {
+            notePulse.lastNoteOnMs = now;
+            notePulse.heldNotes = notePulse.heldNotes.load() + 1;
+        }
+        else if (m.isNoteOff())
+        {
+            notePulse.lastNoteOffMs = now;
+            notePulse.heldNotes = juce::jmax (0, notePulse.heldNotes.load() - 1);
+        }
+        else if (m.isAllNotesOff() || m.isAllSoundOff())
+        {
+            notePulse.lastNoteOffMs = now;
+            notePulse.heldNotes = 0;
+        }
+    }
+}
+
 void KetilJTSynthAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
     buffer.clear();
+    trackMidiPulse (midi);
     engine.process (buffer, midi);
 
     // oppdater utgangsnivå for VU-måleren i GUI-en
@@ -46,6 +71,7 @@ void KetilJTSynthAudioProcessor::processBlock (juce::AudioBuffer<double>& buffer
     juce::ScopedNoDenormals noDenormals;
     juce::AudioBuffer<float> floatBuffer (buffer.getNumChannels(), buffer.getNumSamples());
     floatBuffer.clear();
+    trackMidiPulse (midi);
     engine.process (floatBuffer, midi);
     for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
     {

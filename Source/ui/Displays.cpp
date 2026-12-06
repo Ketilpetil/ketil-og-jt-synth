@@ -163,7 +163,8 @@ void FilterDisplay::paint (juce::Graphics& g)
 }
 
 // ---------------------------------------------------------------------------
-AdsrDisplay::AdsrDisplay (juce::AudioProcessorValueTreeState& state) : apvts (state)
+AdsrDisplay::AdsrDisplay (juce::AudioProcessorValueTreeState& state, const NotePulse& p)
+    : apvts (state), pulse (p)
 {
     lastMs = nowMs();
     startTimerHz (50);
@@ -186,14 +187,13 @@ void AdsrDisplay::paint (juce::Graphics& g)
 
     const double dt = dtSince (lastMs);
     const float lv = lfo.update (dt, lfoRate, lfoWave, lfoOn);
-    anim += dt;
 
     // tremolo når LFO-mål = volum: envelopen pulserer i høyden
     float volScale = 1.f;
     if (lfoTarget == 2 && lfoOn)
         volScale = 1.f - (0.5f - 0.5f * lv) * lfoAmt;
 
-    const float hold = 0.8f;
+    const float hold = 0.8f;   // så lang "hold"-del som tegnes i grafen
     const float T = juce::jmax (0.05f, a + d + hold + r);
 
     auto envAt = [&] (float t) -> float
@@ -204,10 +204,35 @@ void AdsrDisplay::paint (juce::Graphics& g)
         return s * (1.f - (t - a - d - hold) / juce::jmax (0.001f, r));
     };
 
+    // playhead følger faktiske MIDI-tangenter: attack/decay/sustain mens tangenten holdes,
+    // release etter at den slippes
+    const double now   = nowMs();
+    const double onMs  = pulse.lastNoteOnMs.load();
+    const double offMs = pulse.lastNoteOffMs.load();
+    const int held     = pulse.heldNotes.load();
+
+    float pt = 0.f, envNow = 0.f;
+    if (onMs > 0.0)
+    {
+        if (held > 0 && onMs >= offMs)
+        {
+            const float t = (float) ((now - onMs) / 1000.0);
+            pt = juce::jmin (t, a + d + hold);
+            envNow = juce::jlimit (0.f, 1.f, envAt (pt));
+        }
+        else
+        {
+            const float tOff = (float) ((now - offMs) / 1000.0);
+            pt = juce::jmin (a + d + hold + tOff, T);
+            envNow = juce::jlimit (0.f, 1.f, envAt (pt));
+        }
+    }
+
     const float top = b.getY() + 3.f, bottom = b.getBottom() - 3.f;
     auto yOf = [&] (float env) { return bottom - juce::jlimit (0.f, 1.f, env * volScale) * (bottom - top); };
     auto xOf = [&] (float t) { return b.getX() + b.getWidth() * juce::jlimit (0.f, 1.f, t / T); };
 
+    // hele envelopen, dempet
     juce::Path env;
     env.startNewSubPath (xOf (0.f), yOf (0.f));
     env.lineTo (xOf (a), yOf (1.f));
@@ -217,12 +242,33 @@ void AdsrDisplay::paint (juce::Graphics& g)
     g.setColour (juce::Colour (0xffc9a227).withAlpha (0.4f));
     g.strokePath (env, juce::PathStrokeType (1.5f));
 
-    // løpende prikk langs envelopen
-    const float tt = (float) std::fmod (anim, (double) T);
-    const float envNow = juce::jlimit (0.f, 1.f, envAt (tt));
-    const float dx = xOf (tt), dy = yOf (envNow);
-    g.setColour (juce::Colour (0xffffd75e));
-    g.fillEllipse (dx - 3.5f, dy - 3.5f, 7.f, 7.f);
+    if (onMs > 0.0)
+    {
+        // delen av envelopen som allerede er "spilt" — lys linje frem til playhead
+        juce::Path played;
+        const int n = 60;
+        for (int i = 0; i <= n; ++i)
+        {
+            const float t = pt * (float) i / (float) n;
+            const float x = xOf (t), y = yOf (envAt (t));
+            if (i == 0) played.startNewSubPath (x, y); else played.lineTo (x, y);
+        }
+        g.setColour (juce::Colour (0xffc9a227));
+        g.strokePath (played, juce::PathStrokeType (2.2f));
+
+        // playhead-prikk der volumet er akkurat nå
+        const float dx = xOf (pt), dy = yOf (envNow);
+        g.setColour (juce::Colour (0xffffd75e));
+        g.fillEllipse (dx - 4.f, dy - 4.f, 8.f, 8.f);
+        g.setColour (juce::Colour (0xff7a5c00));
+        g.drawEllipse (dx - 4.f, dy - 4.f, 8.f, 8.f, 1.f);
+    }
+    else
+    {
+        g.setColour (juce::Colour (0xff6a6470));
+        g.setFont (juce::Font (juce::FontOptions (9.5f)));
+        g.drawText (UTF8STR ("Trykk en tangent - så følger prikken med"), b.toNearestInt(), juce::Justification::centred);
+    }
 }
 
 // ---------------------------------------------------------------------------
