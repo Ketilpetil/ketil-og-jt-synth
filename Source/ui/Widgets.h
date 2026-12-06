@@ -20,6 +20,10 @@ namespace palette
     inline const juce::Colour textSoft    { 0xff5c5350 };
 }
 
+// Setter forklaringstekst som vises i linjen nederst i GUI-en når man peker på kontrollen
+inline void setHint (juce::Component& c, const juce::String& text) { c.getProperties().set ("hint", text); }
+inline juce::String getHint (const juce::Component& c) { return c.getProperties().getWithDefault ("hint", juce::var()).toString(); }
+
 // Tegner et bølgeform-ikon (0 sinus, 1 triangel, 2 sag, 3 firkant)
 void drawWaveformIcon (juce::Graphics& g, juce::Rectangle<float> area, int wave, juce::Colour colour);
 
@@ -50,6 +54,7 @@ class KnobWithLabel : public juce::Component, private juce::Slider::Listener
 public:
     KnobWithLabel (const juce::String& name, std::function<juce::String (float)> format);
     void attach (juce::AudioProcessorValueTreeState& apvts, const juce::String& paramId);
+    void setHint (const juce::String& text) { ::setHint (*this, text); ::setHint (knob, text); ::setHint (nameLabel, text); ::setHint (valueLabel, text); }
     void setAccent (juce::Colour c) { accent = c; }
     void resized() override;
     void paint (juce::Graphics&) override;
@@ -89,6 +94,7 @@ public:
     ~ParamButtonGroup() override { stopTimer(); }
     void resized() override;
     void timerCallback() override;
+    void setHints (const std::vector<juce::String>& texts); // én per knapp
 
 private:
     juce::AudioProcessorValueTreeState& apvts;

@@ -218,6 +218,12 @@ ParamButtonGroup::ParamButtonGroup (juce::AudioProcessorValueTreeState& state,
     timerCallback();
 }
 
+void ParamButtonGroup::setHints (const std::vector<juce::String>& texts)
+{
+    for (size_t i = 0; i < buttons.size() && i < texts.size(); ++i)
+        setHint (*buttons[i], texts[i]);
+}
+
 void ParamButtonGroup::timerCallback()
 {
     int current = 0;
@@ -277,6 +283,7 @@ PedText::PedText (const juce::String& text)
 TasksPanel::TasksPanel()
 {
     closeButton.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff3d6ea5));
+    setHint (closeButton, UTF8STR ("Lukk oppgavepanelet og gå tilbake til synthen."));
     addAndMakeVisible (closeButton);
 
     struct Task { juce::String title, text; };

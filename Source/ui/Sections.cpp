@@ -36,6 +36,15 @@ VcoSection::VcoSection (juce::AudioProcessorValueTreeState& apvts)
     subLevel.attach (apvts, param::subLevel);
     addAndMakeVisible (subLevel);
     addAndMakeVisible (ped);
+
+    setHint (*this, UTF8STR ("Oscillator (VCO): her bestemmer du hvilken bølgeform lyden får."));
+    waveGroup.setHints ({ UTF8STR ("Sinus: den mykeste bølgeformen — en ren, rund tone."),
+                         UTF8STR ("Triangel: litt rikere enn sinus, fortsatt myk."),
+                         UTF8STR ("Sag: hard og rik — mye brukt til lead og bass."),
+                         UTF8STR ("Firkant: hul og skarp — mye brukt til orgel og retro-lyder.") });
+    setHint (waveDisplay, UTF8STR ("Viser bølgeformen som lages akkurat nå. Dra for å endre bredde og fart."));
+    setHint (subToggle, UTF8STR ("Sub-oscillator: samme tone én oktav lavere — gjør bassen tykkere."));
+    subLevel.setHint (UTF8STR ("Nivå på sub-oscillatoren (én oktav ned)."));
 }
 
 void VcoSection::resized()
@@ -76,6 +85,16 @@ FilterSection::FilterSection (juce::AudioProcessorValueTreeState& apvts)
     addAndMakeVisible (envLabel);
     addAndMakeVisible (fA); addAndMakeVisible (fD); addAndMakeVisible (fS); addAndMakeVisible (fR);
     addAndMakeVisible (ped);
+
+    setHint (*this, UTF8STR ("Filter: fjerner lyse frekvenser fra lyden som oscillatoren lager."));
+    cutoff.setHint (UTF8STR ("Cutoff: hvor mye av de lyse frekvensene som slipper gjennom filteret."));
+    reso.setHint (UTF8STR ("Resonans: lager en pipe/topp rett ved cutoff-frekvensen."));
+    fEnvAmt.setHint (UTF8STR ("Hvor mye filter-ADSR-en skal påvirke cutoff mens tonen klinger."));
+    setHint (filterDisplay, UTF8STR ("Filterkurven: grønt viser hva som slipper gjennom. Oransje strek = cutoff."));
+    fA.setHint (UTF8STR ("Filter Attack: hvor fort filteret åpner seg når du trykker en tangent."));
+    fD.setHint (UTF8STR ("Filter Decay: hvor fort filteret faller ned til sustain etter attack."));
+    fS.setHint (UTF8STR ("Filter Sustain: nivået filteret ligger på mens du holder tangenten."));
+    fR.setHint (UTF8STR ("Filter Release: hvor fort filteret lukker seg når du slipper tangenten."));
 }
 
 void FilterSection::resized()
@@ -119,6 +138,13 @@ AmpSection::AmpSection (juce::AudioProcessorValueTreeState& apvts)
     addAndMakeVisible (aA); addAndMakeVisible (aD);
     addAndMakeVisible (aS); addAndMakeVisible (aR);
     addAndMakeVisible (ped);
+
+    setHint (*this, UTF8STR ("Forsterker (ADSR): styrer hvordan volumet utvikler seg over tid."));
+    setHint (adsrDisplay, UTF8STR ("ADSR-grafen: den gule prikken viser hvordan volumet beveger seg akkurat nå."));
+    aA.setHint (UTF8STR ("Attack: hvor fort volumet stiger når du trykker ned tangenten."));
+    aD.setHint (UTF8STR ("Decay: hvor fort volumet faller etter attack, ned til sustain."));
+    aS.setHint (UTF8STR ("Sustain: volumet mens du holder tangenten inne."));
+    aR.setHint (UTF8STR ("Release: hvor fort volumet forsvinner når du slipper tangenten."));
 }
 
 void AmpSection::resized()
@@ -162,6 +188,18 @@ LfoSection::LfoSection (juce::AudioProcessorValueTreeState& apvts)
     addAndMakeVisible (waveLabel);
     addAndMakeVisible (waveGroup);
     addAndMakeVisible (ped);
+
+    setHint (*this, UTF8STR ("LFO: en langsom bevegelse som snur på andre knapper (pitch, filter eller volum)."));
+    setHint (lfoDisplay, UTF8STR ("Viser LFO-bølgen akkurat nå. Mengde-knappen bestemmer hvor stor svingningen er."));
+    setHint (lfoToggle, UTF8STR ("Slår LFO-en helt av eller på."));
+    lfoRate.setHint (UTF8STR ("Hastighet: hvor mange svingninger per sekund (Hz)."));
+    lfoAmt.setHint (UTF8STR ("Mengde: hvor kraftig LFO-en påvirker målet sitt."));
+    targetGroup.setHints ({ UTF8STR ("Pitch: LFO-en lager vibrato — tonen svinger opp og ned som en sangerstemme."),
+                            UTF8STR ("Filter: LFO-en åpner og lukker filteret — en «wah»-effekt."),
+                            UTF8STR ("Volum: LFO-en skrur volumet opp og ned — tremolo.") });
+    waveGroup.setHints ({ UTF8STR ("Sinus: myk, jevn svingning."),
+                         UTF8STR ("Trekant: litt skarpere svingning."),
+                         UTF8STR ("Firkant: av/på — gir mest tydelig effekt.") });
 }
 
 void LfoSection::resized()
@@ -204,6 +242,15 @@ FxSection::FxSection (juce::AudioProcessorValueTreeState& apvts)
     addAndMakeVisible (delayAmt); addAndMakeVisible (delayTime); addAndMakeVisible (delayFb);
     addAndMakeVisible (echoDisplay);
     addAndMakeVisible (ped);
+
+    setHint (*this, UTF8STR ("Effekter: behandler lyden etter at den er laget."));
+    setHint (chorusToggle, UTF8STR ("Chorus: lyden blir bredere og rikere."));
+    chorusAmt.setHint (UTF8STR ("Hvor mye chorus som blandes inn i lyden."));
+    setHint (delayToggle, UTF8STR ("Delay: ekko — lyden gjentas etter valgt tid."));
+    delayAmt.setHint (UTF8STR ("Hvor mye ekko som skal høres."));
+    delayTime.setHint (UTF8STR ("Tid mellom hver ekko."));
+    delayFb.setHint (UTF8STR ("Feedback: hvor mange ekkoer som følger etter hverandre."));
+    setHint (echoDisplay, UTF8STR ("Viser ekkoene som kommer etter delay-tiden."));
 }
 
 void FxSection::resized()
@@ -245,6 +292,12 @@ MasterSection::MasterSection (juce::AudioProcessorValueTreeState& apvts, std::at
     hint.setColour (juce::Label::textColourId, palette::textSoft);
     hint.setJustificationType (juce::Justification::centred);
     addAndMakeVisible (hint);
+
+    setHint (*this, UTF8STR ("Master: utgangen på hele synthen — volum og glide."));
+    setHint (vuMeter, UTF8STR ("VU-måler: viser hvor høyt synthen spiller akkurat nå."));
+    masterVol.setHint (UTF8STR ("Master-volum: hvor høyt hele synthen låter."));
+    setHint (glideToggle, UTF8STR ("Glide: tonene glir mykt over i hverandre i stedet for å hoppe."));
+    glideTime.setHint (UTF8STR ("Hvor lang tid glidet mellom to toner skal ta."));
 }
 
 void MasterSection::resized()

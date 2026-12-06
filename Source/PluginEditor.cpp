@@ -47,23 +47,62 @@ KetilJTSynthAudioProcessorEditor::KetilJTSynthAudioProcessorEditor (KetilJTSynth
     tasksPanel.setVisible (false);
     addChildComponent (tasksPanel);
 
+    // forklaringslinje nederst
+    hintBar.setFont (juce::Font (juce::FontOptions (11.5f)));
+    hintBar.setColour (juce::Label::textColourId, juce::Colour (0xffe8e2d8));
+    hintBar.setJustificationType (juce::Justification::centredLeft);
+    hintBar.setText (defaultHint, juce::dontSendNotification);
+    addAndMakeVisible (hintBar);
+    addMouseListener (this, false);
+
+    setHint (presetBox, UTF8STR ("Preset: ferdige innstillinger med navn som beskriver lyden."));
+    setHint (tasksButton, UTF8STR ("Oppgaver: små øvelser med lydmål å prøve ut."));
+
     // Merk: standalone-versjonen aktiverer automatisk alle MIDI-innganger
     // (se StandalonePluginHolder), så en ekstern MIDI-kontroller virker med én gang.
 
-    setSize (1160, 490);
+    setSize (1160, 510);
     setResizable (true, true);
-    getConstrainer()->setMinimumSize (940, 420);
+    getConstrainer()->setMinimumSize (940, 440);
 }
 
 KetilJTSynthAudioProcessorEditor::~KetilJTSynthAudioProcessorEditor()
 {
+    removeMouseListener (this);
     setLookAndFeel (nullptr);
     juce::LookAndFeel::setDefaultLookAndFeel (oldLaf);
+}
+
+void KetilJTSynthAudioProcessorEditor::mouseMove (const juce::MouseEvent& e)
+{
+    // gå fra dypeste komponent under pekeren og oppover til første med forklaringstekst
+    for (auto* c = e.eventComponent; c != nullptr && c != this; c = c->getParentComponent())
+    {
+        const auto hint = getHint (*c);
+        if (hint.isNotEmpty())
+        {
+            hintBar.setText (hint, juce::dontSendNotification);
+            return;
+        }
+    }
+    hintBar.setText (defaultHint, juce::dontSendNotification);
+}
+
+void KetilJTSynthAudioProcessorEditor::mouseExit (const juce::MouseEvent&)
+{
+    hintBar.setText (defaultHint, juce::dontSendNotification);
 }
 
 void KetilJTSynthAudioProcessorEditor::paint (juce::Graphics& g)
 {
     g.fillAll (palette::panelBg);
+
+    // forklaringslinje nederst
+    auto strip = getLocalBounds().toFloat().removeFromBottom (22.f);
+    g.setColour (juce::Colour (0xff2c2c34));
+    g.fillRect (strip);
+    g.setColour (juce::Colour (0xffff7a3d));
+    g.fillRect (juce::Rectangle<float> (strip.getX(), strip.getY(), 3.f, strip.getHeight()));
 
     // plakaten øverst
     auto plakat = getLocalBounds().toFloat().removeFromTop (58.f).reduced (10.f, 6.f);
@@ -88,6 +127,9 @@ void KetilJTSynthAudioProcessorEditor::paint (juce::Graphics& g)
 void KetilJTSynthAudioProcessorEditor::resized()
 {
     auto r = getLocalBounds();
+
+    // forklaringslinje nederst
+    hintBar.setBounds (r.removeFromBottom (22).reduced (10, 2));
 
     // kontrollene ligger inne på plakaten, høyre side
     auto top = r.removeFromTop (58);
