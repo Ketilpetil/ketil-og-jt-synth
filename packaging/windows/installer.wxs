@@ -18,7 +18,7 @@
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="ProgramFiles64Folder">
         <Directory Id="INSTALLDIR" Name="KetilJT">
-          <Component Id="StandaloneExe" Guid="*">
+          <Component Id="StandaloneExe" Guid="*" Win64="yes">
             <File Id="StandaloneExeFile" Source="$(env.EXEPATH)" KeyPath="yes" />
           </Component>
         </Directory>
@@ -29,7 +29,7 @@
           <Directory Id="VST3BUNDLE" Name="$(env.BUNDLENAME).vst3">
             <Directory Id="VST3CONTENTS" Name="Contents">
               <Directory Id="VST3X8664" Name="x86_64-win">
-                <Component Id="Vst3Dll" Guid="*">
+                <Component Id="Vst3Dll" Guid="*" Win64="yes">
                   <File Id="Vst3DllFile" Source="$(env.VST3PATH)\Contents\x86_64-win\$(env.BUNDLENAME).vst3" KeyPath="yes" />
                 </Component>
               </Directory>
@@ -40,7 +40,7 @@
       </Directory>
       <Directory Id="ProgramMenuFolder">
         <Directory Id="ShortcutDir" Name="KetilJT">
-          <Component Id="Shortcut" Guid="*">
+          <Component Id="Shortcut" Guid="*" Win64="yes">
             <Shortcut Id="StartMenuShortcut" Directory="ShortcutDir"
                       Name="Ketil og JT er de aller aller kuleste lærerne-synth"
                       Target="[INSTALLDIR]$(env.EXENAME)" WorkingDirectory="INSTALLDIR" />
