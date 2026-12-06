@@ -99,7 +99,7 @@ void KetilJTSynthAudioProcessorEditor::paint (juce::Graphics& g)
 
     // forklaringslinje nederst
     auto strip = getLocalBounds().toFloat().removeFromBottom (22.f);
-    g.setColour (juce::Colour (0xff2c2c34));
+    g.setColour (juce::Colour (0xff141a24));
     g.fillRect (strip);
     g.setColour (juce::Colour (0xffff7a3d));
     g.fillRect (juce::Rectangle<float> (strip.getX(), strip.getY(), 3.f, strip.getHeight()));
@@ -144,10 +144,11 @@ void KetilJTSynthAudioProcessorEditor::resized()
     r.reduce (8, 6);
     const int gap = 8;
     const int w = (r.getWidth() - gap * 5) / 6;
+    // JUNO-60-rekkefølge: Oscillator → LFO → Filter → Forsterker → Effekt → Master
     vco.setBounds    (r.removeFromLeft (w)); r.removeFromLeft (gap);
+    lfo.setBounds    (r.removeFromLeft (w)); r.removeFromLeft (gap);
     filter.setBounds (r.removeFromLeft (w)); r.removeFromLeft (gap);
     amp.setBounds    (r.removeFromLeft (w)); r.removeFromLeft (gap);
-    lfo.setBounds    (r.removeFromLeft (w)); r.removeFromLeft (gap);
     fx.setBounds     (r.removeFromLeft (w)); r.removeFromLeft (gap);
     master.setBounds (r.removeFromLeft (w));
 

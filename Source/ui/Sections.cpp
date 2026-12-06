@@ -1,6 +1,7 @@
 #include "Sections.h"
 
 juce::String fmtPercent (float v) { return juce::String (juce::roundToInt (juce::jlimit (0.f, 1.f, v) * 100.f)) + " %"; }
+juce::String fmtNum (float v) { return juce::String (v, 1); }
 juce::String fmtHz (float v)
 {
     if (v >= 1000.f) return juce::String (v / 1000.f, 1) + " kHz";
@@ -22,7 +23,7 @@ static void styleMiniLabel (juce::Label& l)
 
 // ---------------------------------------------------------------------------
 VcoSection::VcoSection (juce::AudioProcessorValueTreeState& apvts)
-    : SectionPanel (UTF8STR("1 · Oscillator (VCO)"), palette::vcoBg, juce::Colour (0xff4a86c8)),
+    : SectionPanel (UTF8STR("OSCILLATOR (VCO)"), palette::vcoBg, juce::Colour (0xff4a86c8)),
       waveGroup (apvts, param::oscWave,
                  { { 0, UTF8STR("Sinus") }, { 1, UTF8STR("Triangel") }, { 2, UTF8STR("Sag") }, { 3, UTF8STR("Firkant") } }, true),
       waveDisplay (apvts)
@@ -35,6 +36,10 @@ VcoSection::VcoSection (juce::AudioProcessorValueTreeState& apvts)
     addAndMakeVisible (subToggle);
     subLevel.attach (apvts, param::subLevel);
     addAndMakeVisible (subLevel);
+    dispW.attach (apvts, param::dispWidth);
+    dispS.attach (apvts, param::dispSpeed);
+    addAndMakeVisible (dispW);
+    addAndMakeVisible (dispS);
     addAndMakeVisible (ped);
 
     setHint (*this, UTF8STR ("Oscillator (VCO): her bestemmer du hvilken bølgeform lyden får."));
@@ -42,32 +47,39 @@ VcoSection::VcoSection (juce::AudioProcessorValueTreeState& apvts)
                          UTF8STR ("Triangel: litt rikere enn sinus, fortsatt myk."),
                          UTF8STR ("Sag: hard og rik — mye brukt til lead og bass."),
                          UTF8STR ("Firkant: hul og skarp — mye brukt til orgel og retro-lyder.") });
-    setHint (waveDisplay, UTF8STR ("Viser bølgeformen som lages akkurat nå. Dra for å endre bredde og fart."));
     setHint (subToggle, UTF8STR ("Sub-oscillator: samme tone én oktav lavere — gjør bassen tykkere."));
     subLevel.setHint (UTF8STR ("Nivå på sub-oscillatoren (én oktav ned)."));
+    dispW.setHint (UTF8STR ("Bredde på bølgeformen i displayet: hvor mange bølger som vises."));
+    dispS.setHint (UTF8STR ("Fart på bølgeformen i displayet: hvor fort den ruller bortover."));
+    setHint (waveDisplay, UTF8STR ("Viser bølgeformen som lages akkurat nå. Bredde/fart styrer du med knottene under."));
 }
 
 void VcoSection::resized()
 {
+    SectionPanel::resized();
     auto r = getLocalBounds().reduced (7);
     r.removeFromTop (24);                       // tittel
     ped.setBounds (r.removeFromBottom (84));
 
     const int gap = 5;
-    const int H = 14 + 46 + 52 + 24 + 86 + 4 * gap;
+    const int H = 14 + 46 + 48 + 24 + 80 + 64 + 5 * gap;
     int y = r.getY() + juce::jmax (0, (r.getHeight() - H) / 2);
     auto place = [&] (int h) { juce::Rectangle<int> b (r.getX(), y, r.getWidth(), h); y += h + gap; return b; };
 
     waveLabel.setBounds (place (14));
     waveGroup.setBounds (place (46));
-    waveDisplay.setBounds (place (52));
+    waveDisplay.setBounds (place (48));
     subToggle.setBounds (place (24));
-    subLevel.setBounds (place (86).withSizeKeepingCentre (88, 86));
+    subLevel.setBounds (place (80).withSizeKeepingCentre (84, 78));
+    auto r2 = place (64);
+    const int kw = (r2.getWidth() - 6) / 2;
+    dispW.setBounds (r2.removeFromLeft (kw).withSizeKeepingCentre (kw - 2, 62));
+    dispS.setBounds (r2.withSizeKeepingCentre (kw - 2, 62));
 }
 
 // ---------------------------------------------------------------------------
 FilterSection::FilterSection (juce::AudioProcessorValueTreeState& apvts)
-    : SectionPanel (UTF8STR("2 · Filter"), palette::filterBg, juce::Colour (0xff4d9e57)),
+    : SectionPanel (UTF8STR("FILTER (VCF)"), palette::filterBg, juce::Colour (0xff4d9e57)),
       filterDisplay (apvts)
 {
     cutoff.attach (apvts, param::cutoff);
@@ -99,6 +111,7 @@ FilterSection::FilterSection (juce::AudioProcessorValueTreeState& apvts)
 
 void FilterSection::resized()
 {
+    SectionPanel::resized();
     auto r = getLocalBounds().reduced (7);
     r.removeFromTop (24);
     ped.setBounds (r.removeFromBottom (96));
@@ -127,7 +140,7 @@ void FilterSection::resized()
 
 // ---------------------------------------------------------------------------
 AmpSection::AmpSection (juce::AudioProcessorValueTreeState& apvts)
-    : SectionPanel (UTF8STR("3 · Forsterker (ADSR)"), palette::ampBg, juce::Colour (0xffc9a227)),
+    : SectionPanel (UTF8STR("FORSTERKER (VCA + ADSR)"), palette::ampBg, juce::Colour (0xffc9a227)),
       adsrDisplay (apvts)
 {
     aA.attach (apvts, param::aAttack);
@@ -149,6 +162,7 @@ AmpSection::AmpSection (juce::AudioProcessorValueTreeState& apvts)
 
 void AmpSection::resized()
 {
+    SectionPanel::resized();
     auto r = getLocalBounds().reduced (7);
     r.removeFromTop (24);
     ped.setBounds (r.removeFromBottom (96));
@@ -169,7 +183,7 @@ void AmpSection::resized()
 
 // ---------------------------------------------------------------------------
 LfoSection::LfoSection (juce::AudioProcessorValueTreeState& apvts)
-    : SectionPanel (UTF8STR("4 · LFO"), palette::lfoBg, juce::Colour (0xff8e6cc9)),
+    : SectionPanel (UTF8STR("LFO"), palette::lfoBg, juce::Colour (0xff8e6cc9)),
       lfoDisplay (apvts),
       targetGroup (apvts, param::lfoTarget, { { 0, UTF8STR("Pitch") }, { 1, UTF8STR("Filter") }, { 2, UTF8STR("Volum") } }, false),
       waveGroup (apvts, param::lfoWave, { { 0, UTF8STR("Sinus") }, { 1, UTF8STR("Trekant") }, { 2, UTF8STR("Firkant") } }, true)
@@ -204,6 +218,7 @@ LfoSection::LfoSection (juce::AudioProcessorValueTreeState& apvts)
 
 void LfoSection::resized()
 {
+    SectionPanel::resized();
     auto r = getLocalBounds().reduced (7);
     r.removeFromTop (24);
     ped.setBounds (r.removeFromBottom (96));
@@ -227,7 +242,7 @@ void LfoSection::resized()
 
 // ---------------------------------------------------------------------------
 FxSection::FxSection (juce::AudioProcessorValueTreeState& apvts)
-    : SectionPanel (UTF8STR("5 · Effekt"), palette::fxBg, juce::Colour (0xffc96a6a)),
+    : SectionPanel (UTF8STR("EFFEKT"), palette::fxBg, juce::Colour (0xffc96a6a)),
       echoDisplay (apvts)
 {
     chorusAttach = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (apvts, param::chorusOn, chorusToggle);
@@ -255,6 +270,7 @@ FxSection::FxSection (juce::AudioProcessorValueTreeState& apvts)
 
 void FxSection::resized()
 {
+    SectionPanel::resized();
     auto r = getLocalBounds().reduced (7);
     r.removeFromTop (24);
     ped.setBounds (r.removeFromBottom (88));
@@ -277,7 +293,7 @@ void FxSection::resized()
 
 // ---------------------------------------------------------------------------
 MasterSection::MasterSection (juce::AudioProcessorValueTreeState& apvts, std::atomic<float>& outputLevel)
-    : SectionPanel (UTF8STR("6 · Master"), palette::masterBg, juce::Colour (0xff6a6a7a)),
+    : SectionPanel (UTF8STR("MASTER"), palette::masterBg, juce::Colour (0xff6a6a7a)),
       vuMeter (apvts, outputLevel)
 {
     masterVol.attach (apvts, param::masterVol);
@@ -302,6 +318,7 @@ MasterSection::MasterSection (juce::AudioProcessorValueTreeState& apvts, std::at
 
 void MasterSection::resized()
 {
+    SectionPanel::resized();
     auto r = getLocalBounds().reduced (7);
     r.removeFromTop (24);
     ped.setBounds (r.removeFromBottom (88));

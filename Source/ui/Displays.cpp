@@ -41,9 +41,9 @@ static double dtSince (double& lastMs)
 
 static void displayFrame (juce::Graphics& g, juce::Rectangle<float> b)
 {
-    g.setColour (juce::Colour (0xff26222b));
+    g.setColour (juce::Colour (0xff10151d));
     g.fillRoundedRectangle (b, 5.f);
-    g.setColour (juce::Colour (0xff4a4450));
+    g.setColour (juce::Colour (0xff93a0b4));
     g.drawRoundedRectangle (b, 5.f, 1.f);
 }
 
@@ -70,7 +70,9 @@ void WaveDisplay::paint (juce::Graphics& g)
 
     const double dt = dtSince (lastMs);
     const float lv = lfo.update (dt, lfoRate, lfoWave, lfoOn);
-    scroll += dt * 0.5 * speedMul; // rullefart (kan endres ved å dra vertikalt)
+    const float cycles   = paramF (apvts, param::dispWidth, 2.f);   // bredde (antall bølger)
+    const float speedMul = paramF (apvts, param::dispSpeed, 0.5f);  // fart
+    scroll += dt * 0.5 * speedMul;
 
     const float cy = b.getCentreY();
     const float amp = b.getHeight() * 0.36f;
@@ -95,19 +97,6 @@ void WaveDisplay::paint (juce::Graphics& g)
     if (subOn)
         drawWave (3, 0.25f, juce::Colours::white.withAlpha (0.25f + 0.45f * subLv), 1.5f);
     drawWave (wave, 0.f, juce::Colour (0xffffb066), 2.2f);
-
-    // hint om at displayet kan dras
-    g.setColour (juce::Colour (0x66ffffff));
-    g.setFont (juce::Font (juce::FontOptions (8.5f)));
-    g.drawText (UTF8STR ("dra ←→ bredde · ↕ fart"), b.toNearestInt(), juce::Justification::bottomRight);
-}
-
-void WaveDisplay::mouseDrag (const juce::MouseEvent& e)
-{
-    cycles   = juce::jlimit (1.f, 8.f, cycles + (e.x - lastX) * 0.02f);   // bredde: antall bølger
-    speedMul = juce::jlimit (0.f, 3.f, speedMul + (lastY - e.y) * 0.01f);  // fart
-    lastX = e.x; lastY = e.y;
-    repaint();
 }
 
 // ---------------------------------------------------------------------------
@@ -353,9 +342,9 @@ void VuMeter::paint (juce::Graphics& g)
     const float lv = juce::jlimit (0.f, 1.f, level.load());
     const float h = b.getHeight() * lv;
     auto bar = juce::Rectangle<float> (b.getX() + 3.f, b.getBottom() - 3.f - h, b.getWidth() - 6.f, h);
-    auto colour = lv > 0.85f ? juce::Colour (0xffd84f4f)
-                 : lv > 0.6f  ? juce::Colour (0xffe0b23d)
-                             : juce::Colour (0xff6fce62);
+    auto colour = lv > 0.9f  ? juce::Colour (0xffd84f4f)
+                 : lv > 0.65f ? juce::Colour (0xffe0b23d)
+                              : juce::Colour (0xff6fce62);
     g.setColour (colour);
     if (h > 0.5f)
         g.fillRoundedRectangle (bar, 2.f);

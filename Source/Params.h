@@ -31,6 +31,8 @@ namespace param
     inline const juce::String delayTime  { "delayTime" };   // sekunder, log
     inline const juce::String delayFb    { "delayFb" };     // 0..0.95
     inline const juce::String masterVol  { "masterVol" };   // 0..1
+    inline const juce::String dispWidth  { "dispWidth" };   // UI: antall bølger i VCO-display (1..8)
+    inline const juce::String dispSpeed  { "dispSpeed" };   // UI: rullefart i VCO-display (0..3)
     inline const juce::String glideOn    { "glideOn" };
     inline const juce::String glideTime  { "glideTime" };   // sekunder, log
 
@@ -96,6 +98,10 @@ namespace param
         addFloat(delayAmt,  "Delay mengde",        { 0.f, 1.f }, 0.25f);
         addFloat(delayTime, "Delay tid",           logRange (0.05f, 1.f, 0.3f), 0.375f);
         addFloat(delayFb,   "Delay feedback",      { 0.f, 0.95f }, 0.3f);
+
+        // VCO-display (bare GUI)
+        addFloat(dispWidth, "Display bredde", { 1.f, 8.f }, 2.f);
+        addFloat(dispSpeed, "Display fart",   { 0.f, 3.f }, 0.5f);
 
         // Master
         addFloat(masterVol, "Master-volum",        { 0.f, 1.f }, 0.8f);

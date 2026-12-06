@@ -34,10 +34,11 @@ SynthLookAndFeel::SynthLookAndFeel()
 {
     setColour (juce::Slider::rotarySliderFillColourId, palette::plakatBg);
     setColour (juce::ToggleButton::textColourId, palette::textDark);
-    setColour (juce::TextButton::buttonColourId, juce::Colour (0xff3d6ea5));
-    setColour (juce::TextButton::textColourOnId, juce::Colours::white);
-    setColour (juce::ComboBox::backgroundColourId, juce::Colour (0xfff6f1e8));
-    setColour (juce::ComboBox::outlineColourId, juce::Colour (0xffb9ac9c));
+    setColour (juce::TextButton::buttonColourId, palette::buttonBg);
+    setColour (juce::TextButton::textColourOnId, palette::textDark);
+    setColour (juce::TextButton::buttonOnColourId, palette::buttonOn);
+    setColour (juce::ComboBox::backgroundColourId, palette::buttonBg);
+    setColour (juce::ComboBox::outlineColourId, palette::knobTrack);
     setColour (juce::ComboBox::textColourId, palette::textDark);
 }
 
@@ -73,11 +74,13 @@ void SynthLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int wi
                                                  juce::PathStrokeType::EndCapStyle::rounded));
     }
 
-    // peker
-    const float px = centre.x + std::cos (angle - juce::MathConstants<float>::halfPi) * (radius - 10.f);
-    const float py = centre.y + std::sin (angle - juce::MathConstants<float>::halfPi) * (radius - 10.f);
-    g.setColour (juce::Colour (0xfff7f2e9));
-    g.fillEllipse (px - 3.f, py - 3.f, 6.f, 6.f);
+    // peker (hvit linje, som på JUNO-60)
+    const float px = centre.x + std::cos (angle - juce::MathConstants<float>::halfPi) * (radius - 9.f);
+    const float py = centre.y + std::sin (angle - juce::MathConstants<float>::halfPi) * (radius - 9.f);
+    const float bx = centre.x + std::cos (angle - juce::MathConstants<float>::halfPi) * (radius - 16.f);
+    const float by = centre.y + std::sin (angle - juce::MathConstants<float>::halfPi) * (radius - 16.f);
+    g.setColour (juce::Colours::white);
+    g.drawLine (juce::Line<float> (bx, by, px, py), 2.5f);
 }
 
 void SynthLookAndFeel::drawToggleButton (juce::Graphics& g, juce::ToggleButton& b,
@@ -85,12 +88,12 @@ void SynthLookAndFeel::drawToggleButton (juce::Graphics& g, juce::ToggleButton& 
 {
     auto bounds = b.getLocalBounds().toFloat().reduced (1.f);
     const bool on = b.getToggleState();
-    g.setColour (on ? juce::Colour (0xff3d6ea5) : juce::Colour (0xfff6f1e8));
-    g.fillRoundedRectangle (bounds, 6.f);
-    g.setColour (on ? juce::Colour (0xff2b4f78) : juce::Colour (0xffb9ac9c));
-    g.drawRoundedRectangle (bounds, 6.f, 1.5f);
-    g.setColour (on ? juce::Colours::white : palette::textDark);
-    g.setFont (juce::Font (juce::FontOptions (12.5f)).withStyle (juce::Font::bold));
+    g.setColour (on ? palette::buttonOn : palette::buttonBg);
+    g.fillRoundedRectangle (bounds, 3.f);
+    g.setColour (palette::knobTrack);
+    g.drawRoundedRectangle (bounds, 3.f, 1.5f);
+    g.setColour (on ? juce::Colour (0xff161c26) : palette::textDark);
+    g.setFont (juce::Font (juce::FontOptions (12.f)).withStyle (juce::Font::bold));
     g.drawFittedText (b.getButtonText(), bounds.toNearestInt(), juce::Justification::centred, 1);
 }
 
@@ -99,12 +102,12 @@ void SynthLookAndFeel::drawButtonBackground (juce::Graphics& g, juce::Button& b,
 {
     auto bounds = b.getLocalBounds().toFloat().reduced (1.f);
     auto base = b.findColour (juce::TextButton::buttonColourId);
-    if (down)        base = base.darker (0.25f);
-    else if (highlighted) base = base.brighter (0.15f);
+    if (down)             base = base.darker (0.3f);
+    else if (highlighted) base = base.brighter (0.18f);
     g.setColour (base);
-    g.fillRoundedRectangle (bounds, 6.f);
-    g.setColour (base.darker (0.3f));
-    g.drawRoundedRectangle (bounds, 6.f, 1.5f);
+    g.fillRoundedRectangle (bounds, 3.f);
+    g.setColour (palette::knobTrack);
+    g.drawRoundedRectangle (bounds, 3.f, 1.5f);
 }
 
 // ---------------------------------------------------------------------------
@@ -176,15 +179,15 @@ void IconToggleButton::paint (juce::Graphics& g)
 {
     auto bounds = getLocalBounds().toFloat().reduced (2.f);
     const bool on = getToggleState();
-    g.setColour (on ? juce::Colour (0xff3d6ea5) : juce::Colour (0xfff6f1e8));
-    g.fillRoundedRectangle (bounds, 6.f);
-    g.setColour (on ? juce::Colour (0xff2b4f78) : juce::Colour (0xffb9ac9c));
-    g.drawRoundedRectangle (bounds, 6.f, 1.5f);
+    g.setColour (on ? palette::buttonOn : palette::buttonBg);
+    g.fillRoundedRectangle (bounds, 3.f);
+    g.setColour (palette::knobTrack);
+    g.drawRoundedRectangle (bounds, 3.f, 1.5f);
 
     auto iconArea = bounds.removeFromTop (bounds.getHeight() * 0.62f);
-    drawWaveformIcon (g, iconArea, wave, on ? juce::Colours::white : palette::textDark);
+    drawWaveformIcon (g, iconArea, wave, on ? juce::Colour (0xff161c26) : palette::textDark);
 
-    g.setColour (on ? juce::Colours::white : palette::textSoft);
+    g.setColour (on ? juce::Colour (0xff161c26) : palette::textSoft);
     g.setFont (juce::Font (juce::FontOptions (9.5f)).withStyle (juce::Font::bold));
     g.drawFittedText (getButtonText(), bounds.toNearestInt(), juce::Justification::centred, 1);
 }
@@ -251,22 +254,24 @@ SectionPanel::SectionPanel (const juce::String& title, juce::Colour bg, juce::Co
     : bgColour (bg), accentColour (accent)
 {
     titleLabel.setText (title, juce::dontSendNotification);
-    titleLabel.setFont (juce::Font (juce::FontOptions (13.f)).withStyle (juce::Font::bold));
-    titleLabel.setColour (juce::Label::textColourId, palette::textDark);
+    titleLabel.setFont (juce::Font (juce::FontOptions (13.5f)).withStyle (juce::Font::bold));
+    titleLabel.setColour (juce::Label::textColourId, palette::lineLight);
     titleLabel.setJustificationType (juce::Justification::centredLeft);
     addAndMakeVisible (titleLabel);
 }
 
 void SectionPanel::paint (juce::Graphics& g)
 {
+    auto r = getLocalBounds().toFloat();
     g.setColour (bgColour);
-    g.fillRoundedRectangle (getLocalBounds().toFloat(), 8.f);
-    g.setColour (accentColour);
-    g.drawRoundedRectangle (getLocalBounds().toFloat().reduced (0.5f), 8.f, 2.f);
-    // tittel-stripe
-    auto top = getLocalBounds().toFloat().removeFromTop (24.f);
-    g.setColour (accentColour.withAlpha (0.35f));
-    g.fillRoundedRectangle (top.reduced (1.f), 7.f);
+    g.fillRoundedRectangle (r, 6.f);
+    // hvit silkscreen-ramme, som på JUNO-60
+    g.setColour (palette::lineLight.withAlpha (0.85f));
+    g.drawRoundedRectangle (r.reduced (0.5f), 6.f, 1.5f);
+    // tittel + hvit understrek
+    auto top = r.removeFromTop (24.f);
+    g.setColour (palette::lineLight.withAlpha (0.7f));
+    g.drawLine (juce::Line<float> (top.getX() + 6.f, top.getBottom() - 1.f, top.getRight() - 6.f, top.getBottom() - 1.f), 1.f);
 }
 
 // ---------------------------------------------------------------------------

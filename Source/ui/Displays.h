@@ -48,15 +48,10 @@ public:
     explicit WaveDisplay (juce::AudioProcessorValueTreeState& apvts);
     void paint (juce::Graphics& g) override;
     void timerCallback() override { repaint(); }
-    void mouseDown (const juce::MouseEvent& e) override { lastX = e.x; lastY = e.y; }
-    void mouseDrag (const juce::MouseEvent& e) override;
 private:
     juce::AudioProcessorValueTreeState& apvts;
     LfoAnimator lfo;
     double scroll = 0.0, lastMs = 0.0;
-    float cycles = 2.f;    // hvor mange bølger som vises (bredde)
-    float speedMul = 0.5f; // rullefart
-    int lastX = 0, lastY = 0;
 };
 
 // Filter: magnitudekurve (lowpass) med resonans-topp; beveger seg når LFO-mål = filter

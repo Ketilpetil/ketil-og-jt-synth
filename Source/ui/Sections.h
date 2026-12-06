@@ -5,6 +5,7 @@
 
 // Felles formaterere for verdiene under knottene
 juce::String fmtPercent (float v);
+juce::String fmtNum (float v);
 juce::String fmtHz (float v);
 juce::String fmtSecs (float v);
 
@@ -20,6 +21,8 @@ private:
     WaveDisplay waveDisplay;
     SynthToggle subToggle { UTF8STR("Sub-osc (én oktav ned)") };
     KnobWithLabel subLevel { UTF8STR("Sub-nivå"), fmtPercent };
+    KnobWithLabel dispW { UTF8STR("Bredde"), fmtNum };
+    KnobWithLabel dispS { UTF8STR("Fart"),   fmtNum };
     PedText ped { UTF8STR("Her lages lyden. Sinus er mykest, sagen er mest hard og rik.") };
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> subAttach;
 };

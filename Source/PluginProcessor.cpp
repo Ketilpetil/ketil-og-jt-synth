@@ -38,7 +38,7 @@ void KetilJTSynthAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
             sum += (double) s * s;
         }
     const float rms = (float) std::sqrt (sum / (double) (buffer.getNumChannels() * juce::jmax (1, buffer.getNumSamples())));
-    outputLevel = std::max (juce::jmin (1.f, rms * 2.5f), outputLevel.load() * 0.92f);
+    outputLevel = std::max (juce::jmin (1.f, rms * 1.5f), outputLevel.load() * 0.92f);
 }
 
 void KetilJTSynthAudioProcessor::processBlock (juce::AudioBuffer<double>& buffer, juce::MidiBuffer& midi)
@@ -63,7 +63,7 @@ void KetilJTSynthAudioProcessor::processBlock (juce::AudioBuffer<double>& buffer
             sum += (double) s * s;
         }
     const float rms = (float) std::sqrt (sum / (double) (floatBuffer.getNumChannels() * juce::jmax (1, floatBuffer.getNumSamples())));
-    outputLevel = std::max (juce::jmin (1.f, rms * 2.5f), outputLevel.load() * 0.92f);
+    outputLevel = std::max (juce::jmin (1.f, rms * 1.5f), outputLevel.load() * 0.92f);
 }
 
 juce::AudioProcessorEditor* KetilJTSynthAudioProcessor::createEditor()

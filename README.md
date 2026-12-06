@@ -44,8 +44,10 @@ pakk den ut og kjør standalone-programmet direkte — ingen installasjon nødve
 
 ## Bruke synthen
 - Koble til et **MIDI-keyboard** (standalone-versjonen lytter automatisk på alle MIDI-innganger).
-- Panelene går fra venstre mot høyre, som på en klassisk analog polysynth:
-  **Oscillator → Filter → Forsterker (ADSR) → LFO → Effekt → Master**.
+- Panelet er utformet som en klassisk **JUNO-60**: mørk blå metallflate, hvite
+  rammer og seksjonstitler, rektangulære knapper og runde dreieknotter — i samme
+  rekkefølge: **Oscillator → LFO → Filter (VCF) → Forsterker (VCA+ADSR) → Effekt → Master**.
+  Elevene kjenner igjen oppsettet fra JUNO-60 på skolen.
 - Hver seksjon har en kort forklaring og en «Prøv …»-oppfordring.
 - Hver seksjon har et **levende display**: bølgeformen ruller i VCO, filterkurven
   (med cutoff-markør) i Filter, ADSR-envelopen med løpende prikk i Forsterker,
@@ -53,8 +55,8 @@ pakk den ut og kjør standalone-programmet direkte — ingen installasjon nødve
   Når du setter LFO-mål, beveger målet seg visuelt: mål = **pitch** → bølgeformen
   vrir seg (vibrato), mål = **filter** → filterkurven svinger, mål = **volum** →
   ADSR-grafen pulserer (tremolo). LFO har egen **av/på-bryter**.
-  I VCO-displayet kan du **dra med musen**: horisontalt endrer bredden
-  (antall bølger som vises), vertikalt endrer rullefarten.
+  I VCO-seksjonen styrer du displayet med egne knotter: **Bredde** (antall bølger
+  som vises) og **Fart** (hvor fort bølgeformen ruller).
 - **Pek på hva som helst** (knapper, knotter, displayer) — helt nederst i vinduet står
   en kort forklaring på hva akkurat den kontrollen gjør.
 - Klikk **Oppgaver** for sju små øvelser med lydmål (pad, tykk bass, fiolin …).
