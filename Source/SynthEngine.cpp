@@ -302,12 +302,12 @@ void SynthEngine::renderSamples (juce::AudioBuffer<float>& buffer, int from, int
             const float cLfo = std::sin (juce::MathConstants<float>::twoPi * (chorusPhase + 0.25f * ch));
             const float cDelay = 0.012f * sr + 0.006f * sr * (0.5f + 0.5f * cLfo);
             chorusLine[ch].pushSample (0, mono);
-            const float chorusTap = chorusLine[ch].popSample (0, cDelay, false);
+            const float chorusTap = chorusLine[ch].popSample (0, cDelay, true);
             float sig = mono * (1.f - 0.5f * chorusAmt * chorusLv) + 0.5f * chorusAmt * chorusLv * chorusTap;
 
             // delay med feedback (dempet i tilbakemeldingen)
             const float dSamples = juce::jlimit (1.f, 1.05f * sr, delayTime * sr);
-            const float tap = delayLine[ch].popSample (0, dSamples, false);
+            const float tap = delayLine[ch].popSample (0, dSamples, true);
             delayFbState[ch] += 0.35f * (tap - delayFbState[ch]); // ett-polet lowpass i feedback
             delayLine[ch].pushSample (0, sig + delayFbState[ch] * delayFb);
             sig = sig * (1.f - 0.6f * delayAmt * delayLv) + 0.6f * delayAmt * delayLv * tap;

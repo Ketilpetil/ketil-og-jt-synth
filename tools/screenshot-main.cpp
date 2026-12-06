@@ -3,6 +3,7 @@
 #include <juce_gui_extra/juce_gui_extra.h>
 #include "../Source/PluginProcessor.h"
 #include "../Source/AppInfo.h"
+#include "../Source/ui/Widgets.h"
 
 static void engine_probe (KetilJTSynthAudioProcessor* p, juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi)
 {
@@ -23,6 +24,16 @@ public:
 
         std::unique_ptr<juce::AudioProcessorEditor> editor (processor->createEditor());
         editor->setSize (1160, 510);
+        {
+            int hintCount = 0;
+            std::function<void (juce::Component*)> walk = [&] (juce::Component* c)
+            {
+                if (getHint (*c).isNotEmpty()) ++hintCount;
+                for (int i = 0; i < c->getNumChildComponents(); ++i) walk (c->getChildComponent (i));
+            };
+            walk (editor.get());
+            juce::Logger::writeToLog ("Antall komponenter med hint: " + juce::String (hintCount));
+        }
 
         juce::Image img = editor->createComponentSnapshot (editor->getLocalBounds());
         juce::File out (juce::File::getCurrentWorkingDirectory().getChildFile ("synth-ui.png"));
@@ -62,6 +73,34 @@ public:
             }
             double rms = std::sqrt (sum / (double) count);
             juce::Logger::writeToLog ("DSP-selvtkjøring RMS = " + juce::String (rms, 5) + (rms > 0.001 ? "  (OK, lyd!)" : "  (FEIL: ingen lyd)"));
+
+            // ekko-test: slå på delay, spill kort tone, mål RMS i halen etterpå
+            auto setParam = [&] (const juce::String& id, float v)
+            {
+                if (auto* prm = processor->apvts.getParameter (id))
+                    prm->setValueNotifyingHost (prm->convertTo0to1 (v));
+            };
+            setParam (param::delayOn, 1.f);
+            setParam (param::delayAmt, 0.9f);
+            setParam (param::delayTime, 0.3f);
+            setParam (param::delayFb, 0.6f);
+            setParam (param::chorusOn, 0.f);
+            juce::MidiBuffer m2;
+            m2.addEvent (juce::MidiMessage::noteOn (1, 60, 0.9f), 0);
+            for (int i = 0; i < 8; ++i) { buf.clear(); engine_probe (processor, buf, m2); m2.clear(); } // kort tone
+            m2.addEvent (juce::MidiMessage::noteOff (1, 60), 0);
+            for (int i = 0; i < 3; ++i) { buf.clear(); engine_probe (processor, buf, m2); m2.clear(); }
+            double sum2 = 0.0; int count2 = 0;
+            for (int i = 0; i < 60; ++i) // ~0.7 s hale etter at tangenten er sluppet
+            {
+                buf.clear();
+                engine_probe (processor, buf, m2);
+                for (int ch = 0; ch < 2; ++ch)
+                    for (int n = 0; n < blockSize; ++n) { sum2 += (double) buf.getSample (ch, n) * buf.getSample (ch, n); ++count2; }
+            }
+            double rms2 = std::sqrt (sum2 / (double) count2);
+            juce::Logger::writeToLog ("Ekko-test RMS i hale = " + juce::String (rms2, 5) + (rms2 > 0.005 ? "  (OK, delay/ekko virker!)" : "  (FEIL: ingen ekko)"));
+            setParam (param::delayOn, 0.f);
         }
 
         delete processor;

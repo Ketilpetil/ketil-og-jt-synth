@@ -75,14 +75,20 @@ KetilJTSynthAudioProcessorEditor::~KetilJTSynthAudioProcessorEditor()
 
 void KetilJTSynthAudioProcessorEditor::mouseMove (const juce::MouseEvent& e)
 {
-    // gå fra dypeste komponent under pekeren og oppover til første med forklaringstekst
-    for (auto* c = e.eventComponent; c != nullptr && c != this; c = c->getParentComponent())
+    // finn dypeste komponent under pekeren (i skjermkoordinater) og gå oppover til første med hint
+    if (auto* c = juce::Desktop::getInstance().findComponentAt (e.getScreenPosition()))
     {
-        const auto hint = getHint (*c);
-        if (hint.isNotEmpty())
+        if (c == this || isParentOf (c))
         {
-            hintBar.setText (hint, juce::dontSendNotification);
-            return;
+            for (auto* p = c; p != nullptr && p != this; p = p->getParentComponent())
+            {
+                const auto hint = getHint (*p);
+                if (hint.isNotEmpty())
+                {
+                    hintBar.setText (hint, juce::dontSendNotification);
+                    return;
+                }
+            }
         }
     }
     hintBar.setText (defaultHint, juce::dontSendNotification);
