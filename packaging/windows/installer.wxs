@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WiX-installer: plasserer VST3 i Common Files\VST3 og standalone i Program Files,
+     helt uten valg av mapper. Bygges av build-windows.ps1. -->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*"
+           Name="Ketil og JT er de aller aller kuleste lærerne-synth"
+           Language="1044"
+           Version="1.0.0"
+           Manufacturer="Ketil og JT"
+           UpgradeCode="7b3e9a2c-5f1d-4c8e-9a6b-2d1f0e8c5a44">
+    <Package InstallerVersion="200" Compressed="yes" InstallScope="perMachine" />
+    <MajorUpgrade DowngradeErrorMessage="En nyere versjon er allerede installert." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLDIR" Name="KetilJT">
+          <Component Id="StandaloneExe" Guid="*">
+            <File Id="StandaloneExeFile" Source="$(env.EXEPATH)" KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+      <Directory Id="CommonFiles64Folder">
+        <Directory Id="VST3DIR" Name="VST3">
+          <Component Id="Vst3Bundle" Guid="*">
+            <File Id="Vst3File" Source="$(env.VST3PATH)\Contents\x86_64-win\$(env.EXENAME).vst3" KeyPath="yes" Name="$(env.EXENAME).vst3" />
+          </Component>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="ShortcutDir" Name="KetilJT">
+          <Component Id="Shortcut" Guid="*">
+            <Shortcut Id="StartMenuShortcut" Directory="ShortcutDir"
+                      Name="Ketil og JT er de aller aller kuleste lærerne-synth"
+                      Target="[INSTALLDIR]$(env.EXENAME)" WorkingDirectory="INSTALLDIR" />
+            <RemoveFolder Id="ShortcutDir" On="uninstall" />
+            <RegistryValue Root="HKCU" Key="Software\KetilJT\Synth" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+    </Directory>
+
+    <Feature Id="Main" Level="1">
+      <ComponentRef Id="StandaloneExe" />
+      <ComponentRef Id="Vst3Bundle" />
+      <ComponentRef Id="Shortcut" />
+    </Feature>
+  </Product>
+</Wix>

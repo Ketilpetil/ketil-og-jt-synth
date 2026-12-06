@@ -1,0 +1,89 @@
+# Ketil og JT er de aller aller kuleste lærerne-synth
+
+En pedagogisk polysynth på norsk, laget for elever som skal lære grunnleggende
+synthesizer-begreper — slik at kunnskapen kan overføres til hvilken som helst annen synth.
+Synthen leveres både som **VST3-plugin** og som **frittstående program** (standalone),
+bygget fra én og samme kodebase med det åpne rammeverket [JUCE](https://juce.com) (GPLv3).
+
+![Synthens panel](docs/images/synth-ui.png)
+
+## Kom i gang (installasjon på under to minutter)
+
+### macOS
+1. Last ned `Ketil-og-JT-synth-macos.pkg` og dobbeltklikk filen.
+2. Trykk «Installer» i vinduet som åpnes (helt vanlig installasjon, ingen ekstra innstillinger).
+3. Åpne synthen fra Programmer-mappen, eller finn den som VST3 i din DAW.
+
+![macOS-installasjon](docs/images/install-macos.png)
+
+### Windows
+1. Last ned `Ketil-og-JT-synth-windows.msi` og dobbeltklikk filen.
+2. Følg veiviseren (du trenger ikke velge noen mapper).
+3. Åpne synthen fra Start-menyen, eller bruk den som VST3 i din DAW.
+
+![Windows-installasjon](docs/images/install-windows.png)
+
+### Linux
+1. Last ned `ketil-jt-synth_1.0.0_amd64.deb`.
+2. Åpne en terminal i samme mappe og skriv: `sudo dpkg -i ketil-jt-synth_1.0.0_amd64.deb`
+3. Åpne synthen fra programmenyen (Lyd/Musikk), eller bruk VST3-en i din DAW.
+
+![Linux-installasjon](docs/images/install-linux.png)
+
+### Portabel utgave (skolemaskiner uten administratorrettigheter)
+Last ned zip-filen for din plattform (`...-portabel.zip` / `...-portabel.tar.gz`),
+pakk den ut og kjør standalone-programmet direkte — ingen installasjon nødvendig.
+
+## Bruke synthen
+- Koble til et **MIDI-keyboard** (standalone-versjonen lytter automatisk på alle MIDI-innganger).
+- Panelene går fra venstre mot høyre, som på en klassisk analog polysynth:
+  **Oscillator → Filter → Forsterker (ADSR) → LFO → Effekt → Master**.
+- Hver seksjon har en kort forklaring og en «Prøv …»-oppfordring.
+- Klikk **Oppgaver** for åtte små øvelser med lydmål (pad, tykk bass, fiolin …).
+- Velg et **preset** øverst til høyre, for eksempel «Første tone» eller «Tykk bass».
+
+## Bygge fra kildekode (VST3 + standalone fra samme kodebase)
+Prosjektet bruker CMake og JUCE (ligger som submodule i `JUCE/`, eller hentes automatisk
+av CMake hvis du ikke har den: `git clone --recursive`, eller la CMake hente JUCE 8.0.10 selv).
+
+```bash
+# macOS
+./scripts/build-macos.sh
+# Linux
+./scripts/build-linux.sh
+# Windows (PowerShell)
+powershell -ExecutionPolicy Bypass -File scripts\build-windows.ps1
+```
+
+Én `juce_add_plugin(... FORMATS VST3 Standalone)` i `CMakeLists.txt` bygger **begge** formater
+fra de samme kildefilene. Ferdige binærer havner i `build/KetilJTSynth_artefacts/Release/`.
+
+### Lage installasjonspakkene
+```bash
+./packaging/macos/make-macos-dist.sh     # -> dist/macos/*.pkg + portabel zip
+./packaging/linux/build-linux.sh          # -> dist/linux/*.deb + portabel tar.gz
+powershell -File packaging\windows\build-windows.ps1   # -> dist/windows/*.msi + portabel zip
+```
+
+## Tekniske detaljer
+- **Polifoni:** 12 stemmer med skånsom stemmestjeling (slappeste stemme i release stjeles først).
+- **Oscillator:** sinus / triangel / sag / firkant + sub-oscillator én oktav ned med eget nivå.
+- **Filter:** 24 dB lowpass med cutoff, resonans og egen filter-ADSR (mengdeknapp).
+- **Forsterker:** ADSR (Attack, Decay, Sustain, Release).
+- **LFO:** sinus/trekant/firkant med hastighet, mengde og mål (pitch / filter / volum).
+- **Effekter:** chorus og delay (mengde, tid, feedback). **Master:** volum + glide (portamento).
+- **Alle kontroller er automatiserbare VST3-parametre** med et pent init-preset.
+- **Klikkfritt:** alle kontinuerlige parametre glides med ~25 ms smoothing; enveloper er klikkfrie.
+- Standalone tar imot MIDI fra eksterne kontrollere automatisk (pitch bend ±2 semitoner støttes).
+
+## Prosjektstruktur
+```
+CMakeLists.txt            bygg (VST3 + Standalone fra én kodebase)
+Source/                   kjerne: SynthEngine (DSP), PluginProcessor, Params, Presets, GUI
+packaging/macos|windows|linux/   installasjonspakker (.pkg / .msi / .deb) + portabel zip
+scripts/                  enkle byggeskript per plattform
+docs/images/              skjermbilder brukt i denne README-en
+JUCE/                     rammeverk (git submodule, JUCE 8.0.10, GPLv3)
+```
+
+Lisens: koden følger JUCE-lisensen (GPLv3) siden JUCE brukes.

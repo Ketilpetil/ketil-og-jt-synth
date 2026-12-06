@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Ketil og JT er de aller aller kuleste lærerne-synth
+GenericName=Polysynth
+Comment=En pedagogisk polysynth på norsk for elever
+Exec=ketil-jt-synth
+Icon=ketil-jt-synth
+Terminal=false
+Categories=Audio;AudioVideo;Music;
+Keywords=synth;synthesizer;musikk;lære;
+StartupWMClass=ketil-jt-synth
